@@ -4,6 +4,7 @@ import {dirname} from "node:path"
 import {readFile, writeFile} from "node:fs/promises"
 
 import {Html} from "./html.js"
+import {list} from "./tools/list.js"
 import {Resolver} from "./tools/resolver.js"
 import {detectChange} from "./tools/hash.js"
 
@@ -32,6 +33,10 @@ export class Io {
 
 	async writeJson(pathy: string, json: any) {
 		await this.write(pathy, JSON.stringify(json))
+	}
+
+	async list(pathy: string) {
+		return await list(this.resolver.path(pathy))
 	}
 }
 
