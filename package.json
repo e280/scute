@@ -34,7 +34,7 @@
 		"chokidar": "^6.0.0",
 		"esbuild": "^0.28.2",
 		"globby": "^16.2.4",
-		"minimatch": "^11.0.9",
+		"minimatch": "^11.0.12",
 		"shell-quote": "^1.12.0",
 		"zx": "^8.8.5"
 	},
