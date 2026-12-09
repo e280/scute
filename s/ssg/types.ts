@@ -14,17 +14,14 @@ export type Pathing = {
 	dest: string
 }
 
-/** open graph protocol social card, of type "website", see https://ogp.me/ */
-export type SocialCard = {
+/** open graph protocol social card, see https://ogp.me/ */
+export type WebsiteCard = {
 
 	/** primary title */
 	title: string
 
 	/** one or two sentence description */
 	description: string
-
-	/** defaults to "website" but maybe you'd like to set "article" */
-	type?: string
 
 	/** brand name this content belongs to */
 	siteName?: string
@@ -37,6 +34,9 @@ export type SocialCard = {
 
 	/** canonical perma-url to this content */
 	url?: string
+}
+
+export type ArticleCard = {
 
 	/** article section string, like "blog" */
 	section?: string
@@ -46,7 +46,10 @@ export type SocialCard = {
 
 	/** article tags */
 	tags?: string[]
-}
+
+} & WebsiteCard
+
+export type SocialCard = {type?: string} & ArticleCard & WebsiteCard
 
 /** open graph protocol social card, of type "website", see https://ogp.me/ */
 export function asSocialCard(card: SocialCard) {

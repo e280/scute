@@ -1,7 +1,7 @@
 
 import {isHappy} from "@e280/stz"
 import {html} from "./html-fn.js"
-import {SocialCard} from "./types.js"
+import {ArticleCard, WebsiteCard} from "./types.js"
 
 export const utf8 = () => html`<meta charset="utf-8"/>`
 export const viewport = () => html`<meta name="viewport" content="width=device-width,initial-scale=1"/>`
@@ -12,8 +12,8 @@ export const svgEmoji = (emoji: string) => html`<svg xmlns='http://www.w3.org/20
 
 export const dataSvgEmoji = (emoji: string) => html`data:image/svg+xml,${svgEmoji(emoji)}`
 
-/** open graph protocol social card, of type "website", see https://ogp.me/ */
-export const socialCard = (card: SocialCard) => html`
+/** open graph protocol social card, see https://ogp.me/ */
+export const socialCard = (card: {type?: string} & WebsiteCard & ArticleCard) => html`
 	<meta property="og:type" content="${card.type ?? 'website'}"/>
 	<meta property="og:title" content="${card.title}"/>
 	<meta property="og:description" content="${card.description}"/>
@@ -47,9 +47,6 @@ export const socialCard = (card: SocialCard) => html`
 		: null}
 `
 
-export const articleCard = (card: {
-	publishedTime: number
-	section: string
-	tags: string[]
-} & Omit<SocialCard, "type">) => socialCard({...card, type: "article"})
+export const websiteCard = (card: WebsiteCard) => socialCard({...card, type: "website"})
+export const articleCard = (card: ArticleCard) => socialCard({...card, type: "article"})
 
