@@ -6,7 +6,8 @@ export type PostMeta = {
 	title: string
 	summary: string
 	tags: string[]
-	image?: string
+	banner?: string
+	social?: string
 	draft?: boolean
 }
 

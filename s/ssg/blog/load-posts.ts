@@ -11,7 +11,8 @@ import {forbidDuplicates} from "./utils/forbid-duplicates.js"
 
 const standard = {
 	post: "post.md",
-	banner: "banner.webp",
+	banner: /^banner\.(avif|webp|png|jpe?g|svg|gif)$/i,
+	social: /^social\.(avif|webp|png|jpe?g|svg|gif)$/i,
 }
 
 export async function loadPosts(postsDir: string, {drafts = false} = {}) {
@@ -25,16 +26,14 @@ export async function loadPosts(postsDir: string, {drafts = false} = {}) {
 		const {meta, content} = parsePostMd(postMd)
 		const post: Post = {...meta, dir, content}
 
-		post.image ??= files.includes(standard.banner)
-			? standard.banner
-			: undefined
-
+		post.banner ??= files.find(file => standard.banner.test(file))
+		post.social ??= files.find(file => standard.social.test(file))
 		return post
 	}))
 
 	return posts
-		.filter(allowDrafts(drafts))
 		.map(forbidDuplicates())
+		.filter(allowDrafts(drafts))
 		.sort(byTime)
 }
 
