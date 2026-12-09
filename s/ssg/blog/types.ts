@@ -20,7 +20,7 @@ export type CatalogPost = PostMeta & {
 }
 
 export type Catalog = {
-	posts: [number, {url: string, post: Post}][]
+	posts: [number, CatalogPost][]
 	byTag: [string, number[]][]
 }
 
