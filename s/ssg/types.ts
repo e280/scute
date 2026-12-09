@@ -32,11 +32,20 @@ export type SocialCard = {
 	/** hex color code (not actually part of the open graph protocol, might be a discord-specific thing) */
 	themeColor?: string
 
-	/** url to the poster image */
+	/** full url to the poster image */
 	image?: string
 
 	/** canonical perma-url to this content */
 	url?: string
+
+	/** article section string, like "blog" */
+	section?: string
+
+	/** article published time */
+	publishedTime?: number
+
+	/** article tags */
+	tags?: string[]
 }
 
 /** open graph protocol social card, of type "website", see https://ogp.me/ */

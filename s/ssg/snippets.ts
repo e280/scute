@@ -1,4 +1,5 @@
 
+import {isHappy} from "@e280/stz"
 import {html} from "./html-fn.js"
 import {SocialCard} from "./types.js"
 
@@ -16,9 +17,39 @@ export const socialCard = (card: SocialCard) => html`
 	<meta property="og:type" content="${card.type ?? 'website'}"/>
 	<meta property="og:title" content="${card.title}"/>
 	<meta property="og:description" content="${card.description}"/>
-	${card.siteName ? html`<meta property="og:site_name" content="${card.siteName}"/>` : null}
-	${card.themeColor ? html`<meta name="theme-color" content="${card.themeColor}"/>` : null}
-	${card.image ? html`<meta property="og:image" content="${card.image}"/>` : null}
-	${card.url ? html`<meta property="og:url" content="${card.url}"/>` : null}
+
+	${isHappy(card.siteName)
+		? html`<meta property="og:site_name" content="${card.siteName}"/>`
+		: null}
+
+	${isHappy(card.themeColor)
+		? html`<meta name="theme-color" content="${card.themeColor}"/>`
+		: null}
+
+	${isHappy(card.image)
+		? html`<meta property="og:image" content="${card.image}"/>`
+		: null}
+
+	${isHappy(card.url)
+		? html`<meta property="og:url" content="${card.url}"/>`
+		: null}
+
+	${isHappy(card.section)
+		? html`<meta property="article:section" content="${card.section}"/>`
+		: null}
+
+	${isHappy(card.publishedTime)
+		? html`<meta property="article:published_time" content="${new Date(card.publishedTime).toISOString()}"/>`
+		: null}
+
+	${isHappy(card.tags)
+		? card.tags.map(tag => html`<meta property="article:tag" content="${tag}"/>`)
+		: null}
 `
+
+export const articleCard = (card: {
+	publishedTime: number
+	section: string
+	tags: string[]
+} & Omit<SocialCard, "type">) => socialCard({...card, type: "article"})
 
