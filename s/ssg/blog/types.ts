@@ -16,12 +16,25 @@ export type Post = PostMeta & {
 	content: string
 }
 
-export type CatalogPost = PostMeta & {
-	url: string
+export type PostBrief = PostMeta & {
+	time: number
+	slug: string
+	author: string
+	title: string
+	summary: string
+	banner?: string
+	social?: string
 }
 
 export type Catalog = {
-	posts: [number, CatalogPost][]
-	byTag: [string, number[]][]
+
+	/** url of blog root, eg "https://e280.org/b/" */
+	url: string
+
+	/** listing of all blog posts, newest first. */
+	posts: PostBrief[]
+
+	/** tag assignments to posts. */
+	byTag: [tag: string, postIndex: number[]][]
 }
 
