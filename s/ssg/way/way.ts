@@ -1,6 +1,6 @@
 
-import { createHash } from "node:crypto"
-import { readFile } from "node:fs/promises"
+import {createHash} from "node:crypto"
+import {readFile} from "node:fs/promises"
 import {dirname, join, relative, sep} from "node:path/posix"
 
 export interface Way {
