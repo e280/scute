@@ -6,7 +6,11 @@ import {Orb} from "./ssg/orb.js"
 import {Html} from "./ssg/html.js"
 import {html} from "./ssg/html-fn.js"
 
+import way from "./ssg/way/test.js"
+
 await Science.run({
+	way,
+
 	"ergonomics": {
 		"null and undefined injections do nothing": test(async() => {
 			const expectedResult = "hello world"
