@@ -41,5 +41,34 @@ export default suite({
 		const way = new Way("x/")
 		expect(way("images/banner.webp").from(way)).is("images/banner.webp")
 	}),
+
+	"navigations": {
+		"file-relative navigation": test(async() => {
+			const way = new Way("x/demo/index.html")
+			expect(way("style.css").path).is("x/demo/style.css")
+			expect(way("../style.css").path).is("x/style.css")
+			expect(way.to(way("style.css"))).is("style.css")
+		}),
+
+		"directory-relative navigation": test(async() => {
+			const way = new Way("x/demo/")
+			expect(way("style.css").path).is("x/demo/style.css")
+			expect(way.dir).is("x/demo/")
+		}),
+
+		"directory roundtrip": test(async() => {
+			const root = new Way("x/")
+			const images = root("images/")
+			expect(root.to(images)).is("images/")
+			expect(images.from(root)).is("images/")
+			expect(root(root.to(images)).path).is(images.path)
+		}),
+
+		"same directory roundtrip": test(async() => {
+			const root = new Way("x/")
+			expect(root.to(root)).is("./")
+			expect(root(root.to(root)).path).is(root.path)
+		}),
+	},
 })
 

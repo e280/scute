@@ -30,7 +30,11 @@ export class Way {
 	}
 
 	to(p: string | Way) {
-		return relative(this.dir, p.toString())
+		const target = p.toString()
+		const path = relative(this.dir, target)
+		return target.endsWith(sep)
+			? (path || ".") + sep
+			: path
 	}
 
 	from(p: string | Way) {
