@@ -16,7 +16,7 @@ export type Post = PostMeta & {
 	content: string
 }
 
-export type PostBrief = PostMeta & {
+export type PostBrief = {
 	time: number
 	slug: string
 	author: string
@@ -35,6 +35,6 @@ export type Catalog = {
 	posts: PostBrief[]
 
 	/** tag assignments to posts. */
-	byTag: [tag: string, postIndex: number[]][]
+	tags: [tag: string, postIndex: number[]][]
 }
 
