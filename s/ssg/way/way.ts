@@ -47,29 +47,22 @@ export class Way {
 		return new Way(p.toString()).to(this)
 	}
 
-	url(p: string | Way, {rooted = false} = {}) {
+	url(p: string | Way) {
 		const target = typeof p === "string" ? this.at(p) : p
 		let path = this.to(target)
-
-		if (rooted && (path === ".." || path.startsWith("../")))
-			throw new Error("url escapes root")
-
 		path = path.replace(/(^|\/)index\.html$/, "$1")
 		path = path.split("/").map(encodeURIComponent).join("/")
-
-		return rooted
-			? "/" + (path === "./" ? "" : path)
-			: path || "./"
+		return path || "./"
 	}
 
-	async hashurl(p: string | Way, {rooted = false} = {}) {
+	async hashUrl(p: string | Way) {
 		const target = typeof p === "string" ? this.at(p) : p
 		const bytes = await readFile(target.path)
 		const hash = createHash("sha256")
 			.update(bytes)
 			.digest("hex")
 			.slice(0, 12)
-		return `${this.url(target, {rooted})}?v=${hash}`
+		return `${this.url(target)}?v=${hash}`
 	}
 }
 

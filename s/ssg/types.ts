@@ -1,6 +1,20 @@
 
 import {Orb} from "./orb.js"
 import {Html} from "./html.js"
+import {Way} from "./way/way.js"
+import {normalize} from "node:path/posix"
+
+export class Context {
+	constructor(
+		readonly root: Way,
+		readonly module: Way,
+		readonly output: Way,
+	) {}
+
+	rootUrl = (p: string | Way) => normalize("/" + this.root.url(p))
+	rootHashUrl = async(p: string | Way) => normalize("/" + await this.root.hashUrl(p))
+	place = async(template: TemplateFn) => template(this)
+}
 
 export type FilePath = {
 	relative: string
