@@ -33,7 +33,7 @@
 		"braces": "^3.0.3",
 		"chokidar": "^6.0.0",
 		"esbuild": "^0.28.2",
-		"globby": "^16.2.4",
+		"globby": "^17.0.0",
 		"micromark": "^4.0.3",
 		"minimatch": "^11.0.12",
 		"shell-quote": "^1.12.0",
