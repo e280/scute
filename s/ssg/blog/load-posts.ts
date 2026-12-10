@@ -3,7 +3,8 @@ import {join} from "node:path"
 import {readFile} from "node:fs/promises"
 
 import {Post} from "./types.js"
-import {list} from "../tools/list.js"
+import {Way} from "../way/way.js"
+import {list} from "../way/io.js"
 import {byTime} from "./utils/by-time.js"
 import {allowDrafts} from "./utils/allow-drafts.js"
 import {parsePostMd} from "./utils/parse-post-md.js"
@@ -15,11 +16,12 @@ const standard = {
 	social: /^social\.(avif|webp|png|jpe?g|svg|gif)$/i,
 }
 
-export async function loadPosts(postsDir: string, {drafts = false} = {}) {
-	const {dirs} = await list(postsDir)
+export async function loadPosts(path: string | Way, {drafts = false} = {}) {
+	path = path.toString()
+	const {dirs} = await list(path)
 
 	const posts = await Promise.all(dirs.map(async name => {
-		const dir = join(postsDir, name)
+		const dir = join(path, name)
 		const {files} = await list(dir)
 
 		const postMd = await readFile(join(dir, standard.post), "utf8")
