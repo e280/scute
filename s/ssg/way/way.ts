@@ -1,4 +1,6 @@
 
+import { createHash } from "node:crypto"
+import { readFile } from "node:fs/promises"
 import {dirname, join, relative, sep} from "node:path/posix"
 
 export interface Way {
@@ -19,6 +21,10 @@ export class Way {
 		return Object.assign(way, this)
 	}
 
+	toString() {
+		return this.path
+	}
+
 	get dir() {
 		return this.path.endsWith(sep)
 			? this.path
@@ -29,7 +35,7 @@ export class Way {
 		return new Way(this.dir, ...parts)
 	}
 
-	to(p: string | Way) {
+	to(p: Way) {
 		const target = p.toString()
 		const path = relative(this.dir, target)
 		return target.endsWith(sep)
@@ -37,12 +43,33 @@ export class Way {
 			: path
 	}
 
-	from(p: string | Way) {
+	from(p: Way) {
 		return new Way(p.toString()).to(this)
 	}
 
-	toString() {
-		return this.path
+	url(p: string | Way, {rooted = false} = {}) {
+		const target = typeof p === "string" ? this.at(p) : p
+		let path = this.to(target)
+
+		if (rooted && (path === ".." || path.startsWith("../")))
+			throw new Error("url escapes root")
+
+		path = path.replace(/(^|\/)index\.html$/, "$1")
+		path = path.split("/").map(encodeURIComponent).join("/")
+
+		return rooted
+			? "/" + (path === "./" ? "" : path)
+			: path || "./"
+	}
+
+	async hashurl(p: string | Way, {rooted = false} = {}) {
+		const target = typeof p === "string" ? this.at(p) : p
+		const bytes = await readFile(target.path)
+		const hash = createHash("sha256")
+			.update(bytes)
+			.digest("hex")
+			.slice(0, 12)
+		return `${this.url(target, {rooted})}?v=${hash}`
 	}
 }
 

@@ -42,6 +42,18 @@ export default suite({
 		expect(way("images/banner.webp").from(way)).is("images/banner.webp")
 	}),
 
+	".url": test(async() => {
+		const root = new Way("x/")
+		expect(root.url("blog/index.html")).is("blog/")
+		expect(root("blog/images/banner.webp").url("../index.html")).is("../")
+	}),
+
+	".hashurl": test(async() => {
+		const cwd = new Way("./")
+		const path = await cwd.hashurl("LICENSE")
+		expect(path).is("LICENSE?v=efbd7431be9c")
+	}),
+
 	"navigations": {
 		"file-relative navigation": test(async() => {
 			const way = new Way("x/demo/index.html")
