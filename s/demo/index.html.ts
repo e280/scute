@@ -7,7 +7,7 @@ import {packageVersion} from "../ssg/way/io.js"
 export default template(import.meta.url, async orb => html`
 	<html>
 		<head>
-			<script type=module src="${orb.module.hashUrl("main.bundle.min.js")}"></script>
+			<script type=module src="${orb.module.hashUrl("main.bundled.js")}"></script>
 			<link rel=stylesheet href="${orb.module.hashUrl("main.css")}"/>
 		</head>
 		<body>

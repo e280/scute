@@ -37,7 +37,7 @@ npm install --save-dev @e280/scute
           <title>scute</title>
           <link rel="icon" href="${dataSvgEmoji("🐢")}"/>
           <link rel="stylesheet" href="${orb.hashurl("main.css")}"/>
-          <script type="module" src="${orb.hashurl("main.bundle.min.js")}"></script>
+          <script type="module" src="${orb.hashurl("main.bundled.js")}"></script>
 
           ${socialCard({
             themeColor: "#8FCC8F",
