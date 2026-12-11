@@ -2,15 +2,17 @@
 <div align="center"><img alt="" width="256" src="https://i.imgur.com/Gm7Bj6q.png"/></div>
 
 # 🐢 scute
-> *buildy bundly buddy for websites and web apps*
+> *cute lil buildy bundly buddy*
 
 ```sh
 npm install --save-dev @e280/scute
 ```
 
+**scute*** is the cute way to make websites in typescript. just look at that little turtle, *awww.*
+
 - 🪄 [**#html,**](#html) templating.
-- 🔮 [**#orb,**](#orb) paths, ways, urls.
-- 🪶 [**#blog,**](#blog) exe scripts and markdown posts.
+- 🔮 [**#orb,**](#orb) paths, urls.
+- 🪶 [**#blog,**](#blog) exe, markdown posts.
 - 🐢 [**#scute,**](#scute) static site generator cli.
 - 🐙 [**@e280/octo,**](https://github.com/e280/octo) terminal multiplexer.
 
@@ -21,7 +23,7 @@ npm install --save-dev @e280/scute
 
 ## 🪄 html, templating.
 
-### example homepage.
+### 🪄 example homepage.
 - **`src/index.html.ts`**  
     scute cli will auto-build modules with a `.html.js` extension, expecting a `template` default export.
     ```ts
@@ -38,7 +40,7 @@ npm install --save-dev @e280/scute
 
           <title>scute</title>
           <link rel="icon" href="${dataSvgEmoji("🐢")}"/>
-          <style>${orb.inject("main.css")}</style>
+          <style>${orb.raw("main.css")}</style>
           <script type="module" src="${orb.hashUrl("main.bundled.js")}"></script>
 
           ${websiteCard({
@@ -57,7 +59,7 @@ npm install --save-dev @e280/scute
     `)
     ```
 
-### html tagged template literals.
+### 🪄 html tagged template literals.
 - **say hello.**
   ```ts
   html`<div>hello</div>`
@@ -72,11 +74,11 @@ npm install --save-dev @e280/scute
   html`<div>${"<evil/>"}</div>`.toString()
     // "<div>&lt;evil/&gt;</div>"
   ```
-- **nesting.**
+- **nesting html.**
   ```ts
   html`<header>${html`<div>hello</div>`}</header>`
   ```
-- **`html.raw` circumvents escaping.**  
+- **`html.raw` circumvents sanitization (does not escape html).**  
   > 🚨 *this allows injection attacks, trusted content only!*
   ```ts
   html`<div>${html.raw("<evil/>")}</div>`.toString()
@@ -88,7 +90,7 @@ npm install --save-dev @e280/scute
     // "<div>async magic</div>"
   ```
 
-### organize snippets across modules.
+### 🪄 organize snippets across modules.
 - **`snippets/header.ts`**  
     note how the `orb.url` is relative to *this* module.
     ```ts
@@ -123,19 +125,19 @@ npm install --save-dev @e280/scute
 <br/><br/>
 <a id="orb"></a>
 
-## 🔮 orb, paths, ways, urls.
+## 🔮 orb, paths, urls.
 
 every template gets an orb.
 
 for the following examples, let's assume we're working on our snippet in `s/snippets/header.ts`
 
-### orb utilities.
+### 🔮 orb utilities.
 - **`orb.include(snippet)`** is for nesting a template into this one.
     - it gives the snippet a new orb, which inherits some relative pathing info.
 - **`orb.raw("style.css")`** loads the file and wraps its content in `html.raw`.
     > 🚨 *this allows injection attacks, trusted content only!*
 
-### orb url helpers.
+### 🔮 orb url helpers.
 - **`orb.url("style.css")` makes a url string.**
     - we're specifying `style.css` from our current module's perspective.
     - the resulting url is from our output file's perspective.
@@ -145,39 +147,40 @@ for the following examples, let's assume we're working on our snippet in `s/snip
     - eg, we get `snippets/style.css?v=f10b60cfec51`.
     - add `{rooted: true}` to get the url from server root, eg `/snippets/style.css?v=f10b60cfec51`.
 
-### orb has three `Way` instances.
-- **orb.root,** way to your out directory, eg `dist/`.
-- **orb.module,** way to your current template module, eg `dist/snippets/header.js`.
-- **orb.output,** way to the destination file, eg `dist/index.html.js`.
+### 🔮 orb has three `Path` instances.
+- **orb.root,** path to your out directory, eg `dist/`.
+- **orb.module,** path to your current template module, eg `dist/snippets/header.js`.
+- **orb.output,** path to the destination file, eg `dist/index.html.js`.
 
-### a `Way` represents a cwd-relative filesystem path.
-- **`orb.root("style.css")`,** make a new way pointing at `dist/style.css`.
-- **`orb.module("style.css")`,** make a new way pointing at `dist/snippets/style.css`.
-- **`orb.output("style.css")`,** make a new way pointing at `dist/style.css`.
+### 🔮 a `Path` represents a cwd-relative filesystem path.
+- **`orb.root("style.css")`,** make a new path pointing at `dist/style.css`.
+- **`orb.module("style.css")`,** make a new path pointing at `dist/snippets/style.css`.
+- **`orb.output("style.css")`,** make a new path pointing at `dist/style.css`.
 
-### `Way` is a little composable path helper.
-- **`way("../main.css")`,** relative navigation, creates a new way instance.
-- **`way.url(anotherWay)`,** relative url from this way to another.
-- 🧭 **ways care about trailing slashes.**
-    - ✅ `way("images/")("banner.png")` -> `dist/images/banner.png`
-    - ❌ `way("images")("banner.png")` -> `dist/banner.png`
+### 🔮 `Path` is a little composable path helper.
+- **`new Path("dist/snippets/")`,** make a new path relative to cwd.
+- **`path("../main.css")`,** relative navigation, creates a new Path instance.
+- **`path.url(anotherPath)`,** relative url from this path to another.
+- 🧭 **paths care about trailing slashes.**
+    - ✅ `path("images/")("banner.png")` -> `dist/images/banner.png`
+    - ❌ `path("images")("banner.png")` -> `dist/banner.png`
 
-### by being clever with Ways, we can point at any place from anywhere.
+### 🔮 with paths, we can point at any place, from anywhere.
 - **`orb.output.url(orb.root("images/banner.png"))`**
-    - `orb.root` makes a Way that points at the banner image, from the perspective of root (`dist/`).
-        - the Way's path is `dist/images/banner.png`.
+    - `orb.root` makes a Path that points at the banner image, from the perspective of root (`dist/`).
+        - the Path's path is `dist/images/banner.png`.
     - `orb.output.url` makes a relative url pointing at that image, from the perspective of the output file (`dist/snippets/header.js`).
         - the returned url is `../images/banner.png`
 - **notice that orb.url is a shortcut for this form:**
     - `orb.output.url(orb.module("style.css"))`
     - this is the common case, where you want to specify an output-relative url by providing a module-relative location.
 
-### file operations that support ways.
-- **`read(way)`,** read a utf8 text file.
-- **`write(way, data)`,** write text, Html, or Uint8Array.
-- **`readJson(way)`,** read and parse json file.
-- **`writeJson(way, json)`,** write json file.
-- **`list(way)`,** list directory contents, get back `{files, dirs}`.
+### 🔮 we export file functions that support Path.
+- **`read(path)`,** read a utf8 text file.
+- **`write(path, data)`,** write text, Html, or Uint8Array.
+- **`readJson(path)`,** read and parse json file.
+- **`writeJson(path, json)`,** write json file.
+- **`list(path)`,** list directory contents, get back `{files, dirs}`.
 - **`packageVersion()`,** read version string from your `package.json`.
 
 
@@ -185,9 +188,9 @@ for the following examples, let's assume we're working on our snippet in `s/snip
 <br/><br/>
 <a id="blog"></a>
 
-## 🪶 blog, exe scripts and markdown posts.
+## 🪶 blog, exe, markdown posts.
 
-### `exe` executable scripts
+### 🪶 `exe` executable scripts
 - **your `.exe.js` modules will be automatically executed.**  
     the default export must be an `exe` like this:
     ```ts
@@ -201,7 +204,7 @@ for the following examples, let's assume we're working on our snippet in `s/snip
     - this is for like, doing custom logic like in a `blog.exe.ts` to read markdown files and emit pages for each post, etc.
     - exe scripts run after bundling and copying, but before page templates are rendered.
 
-### organizing your posts
+### 🪶 organizing your posts
 
 give every post its own directory, containing a `post.md` and any associated assets:
 
@@ -237,7 +240,7 @@ this is **markdown**, and scute will turn it into html.
 - if no `banner` or `social` is specified, scute looks for images named `banner` or `social` with an avif, webp, png, jpg, jpeg, svg, or gif extension in the post directory.
 - set `draft = true` to hide a work-in-progress post from the default loader.
 
-### loading posts
+### 🪶 loading posts
 
 ```ts
 import {loadPosts} from "@e280/scute"
@@ -279,7 +282,7 @@ export default exe(import.meta.url, async orb => {
 
 these utilities don't impose a blog layout or automatically publish posts or copy their assets for you. that's up to your templates and scripts.
 
-### social cards
+### 🪶 social cards
 
 `websiteCard` and `articleCard` generate open graph metadata for link previews.
 
@@ -315,7 +318,7 @@ html`<head>
 - `scute -vw` for watch mode (does an initial build, then rebuilds on changes).
 - `scute --help` for all the options.
 
-### how it builds
+### 🐢 how it builds
 
 scute looks in the input directories and/or output directory, depending on the step, and does the following in order:
 
@@ -328,7 +331,7 @@ scute looks in the input directories and/or output directory, depending on the s
 
 scute doesn't compile typescript for you. if you write typescript, compile it into javascript first. we like to compile from `src/` into `dist/`, then let scute do its thing.
 
-### input and output directories
+### 🐢 input and output directories
 
 by default, scute uses `src/` and `dist/`. you can customize these directories:
 
@@ -344,7 +347,7 @@ scute -evw
 
 `-e` is shorthand for `--e280`, which changes the defaults to `s/` and `x/`. explicit `--in` and `--out` options still win.
 
-### options
+### 🐢 options
 
 | option | default | what it does |
 | --- | --- | --- |
@@ -382,9 +385,6 @@ bundle output names are always `.bundled.js`, regardless of whether minification
 
 
 <br/><br/>
-<a id="e280"></a>
 
-## 🧑‍💻 scute is by e280
-reward us with github stars  
-build with us at https://e280.org/ but only if you're cool  
+*~ by https://e280.org/ ~*
 
