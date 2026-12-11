@@ -20,15 +20,15 @@ await cli(process.argv, {
 	readme: "https://github.com/e280/scute",
 	help: `
 		zero-config static site generator
-		- bundles .bundle.js files with esbuild
-		- copies files like .css and .json
-		- builds .html.js template files
-		- executes .exe.js scripts
+		- bundles .bundle.js files with esbuild.
+		- copies files like .css and .json.
+		- builds .html.js template files.
+		- executes .exe.js scripts.
 	`,
 	commands: command({
 		args: [],
 		params: {
-			watch: param.flag("w", {help: `watch mode`}),
+			watch: param.flag("w", {help: `watch mode.`}),
 			in: param.optional(list(string, ","), {help: `dirs to read from. (comma separated, defaults to "src")`}),
 			out: param.optional(string, {help: `output dir. (defaults to "dist")`}),
 			bundle: param.default(boolean, "yes", {help: `bundle files with extension ".bundle.js".`}),

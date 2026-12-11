@@ -8,11 +8,11 @@
 npm install --save-dev @e280/scute@next
 ```
 
-**scute** is the cutest way to make websites in typescript. just look at that little turtle. *awww.*
+**scute** is the cutest way to make websites with typescript. just look at that little turtle. *awww.*
 - 🪄 [**#html,**](#html) templating.
+- 🐢 [**#scute,**](#scute) static site generator cli.
 - 🔮 [**#orb,**](#orb) paths, urls.
 - 🪶 [**#blog,**](#blog) exe, markdown posts.
-- 🐢 [**#scute,**](#scute) static site generator cli.
 
 plus, these tools make your workflow comfy:
 - 🐙 [**@e280/octo,**](https://github.com/e280/octo) terminal multiplexer.
@@ -123,6 +123,74 @@ plus, these tools make your workflow comfy:
       </html>
     `)
     ```
+
+
+
+<br/><br/>
+<a id="scute"></a>
+
+## 🐢 scute cli
+> *zero-config build tool and static site generator.*
+
+- `scute` build your project.
+- `scute -v` for verbose mode.
+- `scute -vw` run watch mode.
+- `scute --help` to see all options.
+
+```
+🐢 scute {params}
+  readme https://github.com/e280/scute
+  zero-config static site generator
+  - bundles .bundle.js files with esbuild.
+  - copies files like .css and .json.
+  - builds .html.js template files.
+  - executes .exe.js scripts.
+
+  --watch, -w, flag boolean
+    watch mode.
+
+  --in, optional string-list
+    dirs to read from. (comma separated, defaults to "src")
+
+  --out, optional string
+    output dir. (defaults to "dist")
+
+  --bundle, default boolean yes
+    bundle files with extension ".bundle.js".
+
+  --copy, default string-list **/*.{css,woff2,json,txt,xml,csv,wasm,webmanifest,png,svg,webp,avif,jpg,jpeg,ico,webm,ogg,mp4,m4a}
+    files to copy verbatim from in to out dirs. semicolon separated globs.
+
+  --html, default boolean yes
+    build template modules with extension ".html.js".
+
+  --exe, default boolean yes
+    execute script modules with extension ".exe.js".
+
+  --splitting, default boolean yes
+    split bundle dynamic imports into chunks. (esbuild option)
+
+  --sourcemap, default boolean yes
+    emit bundle source map. (esbuild option)
+
+  --minify, default boolean yes
+    minify bundles. (esbuild option)
+
+  --debounce, default number 100
+    milliseconds to wait before watch routine build.
+
+  --exclude, optional string-list
+    files to ignore. semicolon separated globs.
+
+  --verbose, -v, flag boolean
+    log info about what's happening.
+
+  --also-watch, default string-list node_modules
+    add more directories to the watch routine. comma separated.
+
+  --e280, -e, flag boolean
+    assume e280 defaults. --in=s --out=x
+```
 
 
 
@@ -286,84 +354,6 @@ for the following examples, let's assume we're working on our snippet in `src/sn
     })
     ```
     - 🚨 raw html is allowed in the markdown posts, so you'd better trust the author.
-
-
-
-<br/><br/>
-<a id="scute"></a>
-
-## 🐢 scute cli
-> *zero-config build tool and static site generator.*
-
-- `scute` build your project.
-- `scute -v` for verbose mode.
-- `scute -vw` run watch mode.
-- `scute --help` to see all options.
-
-```
-🐢 scute {params}
-  readme https://github.com/e280/scute
-  zero-config static site generator
-  - bundles .bundle.js files with esbuild
-  - copies files like .css and .json
-  - builds .html.js template files
-  - executes .exe.js scripts
-
-  --watch, -w, flag boolean
-    watch mode
-
-  --in, optional string-list
-    dirs to read from. (comma separated, defaults to "src")
-
-  --out, optional string
-    output dir. (defaults to "dist")
-
-  --bundle, default boolean yes
-    bundle files with extension ".bundle.js".
-
-  --copy, default string-list **/*.{css,woff2,json,txt,xml,csv,wasm,webmanifest,png,svg,webp,avif,jpg,jpeg,ico,webm,ogg,mp4,m4a}
-    files to copy verbatim from in to out dirs. semicolon separated globs.
-
-  --html, default boolean yes
-    build template modules with extension ".html.js".
-
-  --exe, default boolean yes
-    execute script modules with extension ".exe.js".
-
-  --splitting, default boolean yes
-    split bundle dynamic imports into chunks. (esbuild option)
-
-  --sourcemap, default boolean yes
-    emit bundle source map. (esbuild option)
-
-  --minify, default boolean yes
-    minify bundles. (esbuild option)
-
-  --debounce, default number 100
-    milliseconds to wait before watch routine build.
-
-  --exclude, optional string-list
-    files to ignore. semicolon separated globs.
-
-  --verbose, -v, flag boolean
-    log info about what's happening.
-
-  --also-watch, default string-list node_modules
-    add more directories to the watch routine. comma separated.
-
-  --e280, -e, flag boolean
-    assume e280 defaults. --in=s --out=x
-```
-
-### 🐢 how it do.
-
-scute looks through all directories (--in and --out), and:
-1. bundles `*.bundle.js` modules into `*.bundled.js` with esbuild.
-2. copies matching assets (css, images, json, etc) from --in to --out.
-3. executes `*.exe.js` scripts.
-4. renders `*.html.js` templates into `*.html` pages.
-
-scute doesn't compile typescript for you. if you write typescript, compile it into javascript first, then let scute do its thing.
 
 
 
