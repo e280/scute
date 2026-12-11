@@ -4,7 +4,7 @@ import {readFile} from "node:fs/promises"
 import {dirname, join, relative, sep} from "node:path/posix"
 
 export interface Way {
-	(...parts: string[]): Way
+	(...pathParts: string[]): Way
 }
 
 export class Way {
@@ -31,8 +31,8 @@ export class Way {
 			: dirname(this.path) + sep
 	}
 
-	at(...parts: string[]) {
-		return new Way(join(this.dir, ...parts))
+	at(...pathParts: string[]) {
+		return new Way(join(this.dir, ...pathParts))
 	}
 
 	to(p: Way) {

@@ -48,7 +48,7 @@ export default suite({
 		expect(root("blog/images/banner.webp").url("../index.html")).is("../")
 	}),
 
-	".hashurl": test(async() => {
+	".hashUrl": test(async() => {
 		const cwd = new Way("./")
 		const path = await cwd.hashUrl("LICENSE")
 		expect(path).is("LICENSE?v=efbd7431be9c")
