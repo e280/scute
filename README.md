@@ -192,107 +192,95 @@ for the following examples, let's assume we're working on our snippet in `src/sn
 
 ## 🪶 blog, exe, markdown posts.
 
-### 🪶 `exe` executable scripts.
-- **scute cli auto-executes any `.exe.js` modules it finds.**  
-    the default export must be an `exe` like this:
-    ```ts
-    import {exe, write} from "@e280/scute"
-
-    export default exe(import.meta.url, async orb => {
-      await write(orb.root("hello.txt"), "hello world")
-    })
-    ```
-    - exe scripts get an `orb`.
-    - exe scripts are for running custom logic, like say, a `blog.exe.ts` which reads markdown files and emits pages.
-    - exe scripts run after bundling and copying, but before page templates are rendered.
-
 ### 🪶 organizing your posts.
 
-give every post its own directory, containing a `post.md` and any associated assets:
+- **your blog should have a directory structure like this.**
+    ```
+    src/
+      blog/
+        index.exe.ts
+        posts/
+          1/
+            post.md
+          2/
+            post.md <-- post contents and toml metadata
+            banner.webp <-- big wide banner image
+            social.png <-- square image for social media cards
+    ```
+    - post directory names don't matter and are not used. numbers, dates, whatever you wanna do.
+- **each `post.md` starts with toml frontmatter.**
+    ```markdown
+    +++
+    slug = "hello-world"
+    time = 1796860800000
+    author = "chase"
+    title = "hello world"
+    summary = "my very first blog post."
+    tags = ["devlog", "web"]
+    +++
 
-```text
-posts/
-  1/
-    post.md <-- post contents and toml metadata
-    banner.webp <-- big wide banner image
-    social.png <-- square image for social media cards
-  2/
-    post.md
-```
+    hello, internet!
 
-`post.md` starts with toml frontmatter surrounded by `+++`, followed by markdown:
+    this is **markdown**, and scute will turn it into html.
+    ```
 
-```markdown
-+++
-slug = "hello-world"
-time = 1796860800000
-author = "chase"
-title = "hello world"
-summary = "my very first blog post."
-tags = ["devlog", "web"]
-+++
+### 🪶 `exe` executable script to write your blog files.
+- **`src/blog/index.exe.ts`**  
+    scute cli auto-executes any `.exe.js` modules it finds.
+    ```ts
+    import {exe, html, write, loadPosts} from "@e280/scute"
 
-hello, internet!
+    export default exe(import.meta.url, async orb => {
 
-this is **markdown**, and scute will turn it into html.
-```
+      // load posts from a directory next to this module.
+      const posts = await loadPosts(orb.module("posts/"))
 
-- `time` is a unix timestamp in milliseconds (eg, from `Date.now()`).
-- `banner`, `social`, and `draft` are optional frontmatter fields.
-- if no `banner` or `social` is specified, scute looks for images named `banner` or `social` with an avif, webp, png, jpg, jpeg, svg, or gif extension in the post directory.
-- set `draft = true` to hide a work-in-progress post from the default loader.
+      // blog index page.
+      await write(orb.module("index.html"), html`
+        <!doctype html>
+        <html>
+          <head>
+            <title>my blog</title>
+          </head>
+          <body>
+            <h1>my blog</h1>
+            ${posts.map(post => html`
+              <article>
+                <h2>${post.title}</h2>
+                <p>${post.summary}</p>
+                ${html.raw(post.content)}
+              </article>
+            `)}
+          </body>
+        </html>
+      `)
 
-### 🪶 loading posts.
-
-```ts
-import {loadPosts} from "@e280/scute"
-
-const posts = await loadPosts("posts/")
-const allPosts = await loadPosts("posts/", {drafts: true})
-```
-
-`loadPosts` accepts a string or Path, reads `post.md` from each immediate subdirectory, and returns an array of `Post` objects, newest first. duplicate slugs throw an error. each post contains the frontmatter, its directory (`dir`), and rendered html (`content`).
-
-you can use the posts however you like, eg a listing in an exe script:
-
-```ts
-import {exe, html, write, loadPosts} from "@e280/scute"
-
-export default exe(import.meta.url, async orb => {
-  const posts = await loadPosts("posts/")
-
-  await write(orb.root("blog/index.html"), html`
-    <!doctype html>
-    <html>
-      <head>
-        <title>my blog</title>
-        ${articleCard({
-          section: "blog",
-          publishedTime: post.time,
-          tags: post.tags,
-          title: post.title,
-          description: post.summary,
-          siteName: "my blog",
-          url: "https://example.com/blog/hello-world/",
-          image: "https://example.com/blog/hello-world/social.png",
-        })}
-      </head>
-      <body>
-        <h1>my blog</h1>
-        ${posts.map(post => html`
-          <article>
-            <h2>${post.title}</h2>
-            <p>${post.summary}</p>
-            ${html.raw(post.content)}
-          </article>
-        `)}
-      </body>
-    </html>
-  `)
-})
-```
-
-🚨 raw html is allowed in the markdown posts — you'd better trust the author!
+      // blog post page.
+      for (const post of posts) await write(orb.module(post.slug + "/"), html`
+        <!doctype html>
+        <html>
+          <head>
+            <title>my blog</title>
+            ${articleCard({
+              title: post.title,
+              description: post.summary,
+              section: "blog",
+              publishedTime: post.time,
+              tags: post.tags,
+            })}
+          </head>
+          <body>
+            <article>
+              <h2>${post.title}</h2>
+              <p>${post.summary}</p>
+              ${html.raw(post.content)}
+            </article>
+          </body>
+        </html>
+      `)
+    })
+    ```
+    - 🚨 raw html is allowed in the markdown posts, so you'd better trust the author.
 
 
 
