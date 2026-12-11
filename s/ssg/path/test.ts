@@ -1,45 +1,48 @@
 
+import {normalize} from "node:path"
 import {expect, suite, test} from "@e280/science"
 import {Path} from "./path.js"
 
+export function expectPath(actual: string | Path, expected: string) {
+	return expect(actual.toString()).is(normalize(expected))
+}
+
 export default suite({
-	".path": test(async() => {
+	".value": test(async() => {
 		const way = new Path("x/")
-		expect(way.value).is("x/")
-		expect(way.toString()).is("x/")
+		expectPath(way.value, "x/")
 	}),
 
 	".toString": test(async() => {
 		const way = new Path("x/")
-		expect(way.value).is("x/")
-		expect(way.toString()).is("x/")
+		expectPath(way.toString(), "x/")
 	}),
 
 	".at": test(async() => {
 		const way = new Path("x/")
-		expect(way.at("banner.webp").value).is("x/banner.webp")
-		expect(way.at("images/").at("banner.webp").value).is("x/images/banner.webp")
-		expect(way.at("images/").at("../banner.webp").value).is("x/banner.webp")
+		expectPath(way.at("banner.webp"), "x/banner.webp")
+		expectPath(way.at("images/").at("banner.webp"), "x/images/banner.webp")
+		expectPath(way.at("images/").at("../banner.webp"), "x/banner.webp")
 	}),
 
 	"invoke": test(async() => {
 		const way = new Path("x/")
-		expect(way("banner.webp").value).is("x/banner.webp")
+		expectPath(way("banner.webp"), "x/banner.webp")
 	}),
 
 	".dir": test(async() => {
 		const way = new Path("x/")
-		expect(way("images/banner.webp").dir).is("x/images/")
+		expectPath(way("images/banner.webp").dir, "x/images/")
 	}),
 
 	".to": test(async() => {
 		const way = new Path("x/")
-		expect(way.to(way("images/banner.webp"))).is("images/banner.webp")
+		expectPath(way.to(way("images/banner.webp")), "images/banner.webp")
 	}),
 
 	".from": test(async() => {
 		const way = new Path("x/")
-		expect(way("images/banner.webp").from(way)).is("images/banner.webp")
+		expectPath(way("images/banner.webp").from(way), "images/banner.webp")
 	}),
 
 	".url": test(async() => {
@@ -50,35 +53,35 @@ export default suite({
 
 	".hashUrl": test(async() => {
 		const cwd = new Path("./")
-		const path = await cwd.hashUrl("LICENSE")
-		expect(path).is("LICENSE?v=efbd7431be9c")
+		const url = await cwd.hashUrl("LICENSE")
+		expect(url).is("LICENSE?v=efbd7431be9c")
 	}),
 
 	"navigations": {
 		"file-relative navigation": test(async() => {
 			const way = new Path("x/demo/index.html")
-			expect(way("style.css").value).is("x/demo/style.css")
-			expect(way("../style.css").value).is("x/style.css")
-			expect(way.to(way("style.css"))).is("style.css")
+			expectPath(way("style.css"), "x/demo/style.css")
+			expectPath(way("../style.css"), "x/style.css")
+			expectPath(way.to(way("style.css")), "style.css")
 		}),
 
 		"directory-relative navigation": test(async() => {
 			const way = new Path("x/demo/")
-			expect(way("style.css").value).is("x/demo/style.css")
-			expect(way.dir).is("x/demo/")
+			expectPath(way("style.css"), "x/demo/style.css")
+			expectPath(way.dir, "x/demo/")
 		}),
 
 		"directory roundtrip": test(async() => {
 			const root = new Path("x/")
 			const images = root("images/")
-			expect(root.to(images)).is("images/")
-			expect(images.from(root)).is("images/")
+			expectPath(root.to(images), "images/")
+			expectPath(images.from(root), "images/")
 			expect(root(root.to(images)).value).is(images.value)
 		}),
 
 		"same directory roundtrip": test(async() => {
 			const root = new Path("x/")
-			expect(root.to(root)).is("./")
+			expectPath(root.to(root), "./")
 			expect(root(root.to(root)).value).is(root.value)
 		}),
 	},
