@@ -228,12 +228,10 @@ for the following examples, let's assume we're working on our snippet in `src/sn
 - **`src/blog/index.exe.ts`**  
     scute cli auto-executes any `.exe.js` modules it finds.
     ```ts
-    import {exe, html, write, loadPosts} from "@e280/scute"
+    import {exe, html, loadPosts, write, articleCard} from "@e280/scute"
 
     export default exe(import.meta.url, async orb => {
-
-      // load posts from a directory next to this module.
-      const posts = await loadPosts(orb.module("posts/"))
+      const posts = await loadPosts("src/blog/posts/")
 
       // blog index page.
       await write(orb.module("index.html"), html`
@@ -256,28 +254,30 @@ for the following examples, let's assume we're working on our snippet in `src/sn
       `)
 
       // blog post page.
-      for (const post of posts) await write(orb.module(post.slug + "/"), html`
-        <!doctype html>
-        <html>
-          <head>
-            <title>my blog</title>
-            ${articleCard({
-              title: post.title,
-              description: post.summary,
-              section: "blog",
-              publishedTime: post.time,
-              tags: post.tags,
-            })}
-          </head>
-          <body>
-            <article>
-              <h2>${post.title}</h2>
-              <p>${post.summary}</p>
-              ${html.raw(post.content)}
-            </article>
-          </body>
-        </html>
-      `)
+      for (const post of posts) {
+        const path = orb.module(`${post.slug}/index.html`)
+        await write(path, html`
+          <!doctype html>
+          <html>
+            <head>
+              <title>my blog</title>
+              ${articleCard({
+                title: post.title,
+                description: post.summary,
+                publishedTime: post.time,
+                tags: post.tags,
+              })}
+            </head>
+            <body>
+              <article>
+                <h2>${post.title}</h2>
+                <p>${post.summary}</p>
+                ${html.raw(post.content)}
+              </article>
+            </body>
+          </html>
+        `)
+      }
     })
     ```
     - 🚨 raw html is allowed in the markdown posts, so you'd better trust the author.
