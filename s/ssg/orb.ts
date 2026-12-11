@@ -4,7 +4,8 @@ import {read} from "./path/io.js"
 import {html} from "./html-fn.js"
 import {Path} from "./path/path.js"
 import {TemplateFn} from "./types.js"
-import {hashVersion, rootify} from "./tools/urlify.js"
+import {rootify} from "./tools/urlify.js"
+import {hashVersion} from "./tools/hash.js"
 
 export class Orb {
 

@@ -1,6 +1,4 @@
 
-import {createHash} from "node:crypto"
-import {readFile} from "node:fs/promises"
 import {normalize} from "node:path/posix"
 import {posixly} from "./posixly.js"
 
@@ -22,13 +20,5 @@ export function rootify(path: string) {
 		throw new Error("url escapes root")
 
 	return normalize("/" + path)
-}
-
-export async function hashVersion(path: string) {
-	const bytes = await readFile(path)
-	return createHash("sha256")
-		.update(bytes)
-		.digest("hex")
-		.slice(0, 12)
 }
 

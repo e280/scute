@@ -1,7 +1,8 @@
 
 import {isString} from "@e280/stz"
 import {dirname, join, relative, sep} from "node:path"
-import {hashVersion, urlify} from "../tools/urlify.js"
+import {urlify} from "../tools/urlify.js"
+import {hashVersion} from "../tools/hash.js"
 
 export interface Path {
 	(...pathParts: string[]): Path
