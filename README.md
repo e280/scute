@@ -5,7 +5,7 @@
 > *buildy bundly buddy for making websites.*
 
 ```sh
-npm install --save-dev @e280/scute
+npm install --save-dev @e280/scute@next
 ```
 
 **scute** is the cutest way to make websites in typescript. just look at that little turtle. *awww.*

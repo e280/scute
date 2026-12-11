@@ -15,13 +15,13 @@ jobs:
       name: npm
       url: "https://www.npmjs.com/package/@e280/scute"
     steps:
-    - uses: actions/checkout@v6
-    - uses: actions/setup-node@v6
+    - uses: actions/checkout@v7
+    - uses: actions/setup-node@v7
       with:
-        node-version: "25"
+        node-version: "26"
 
     - run: npm ci
     - run: npm run build -s
     - run: npm test
-    - run: npm publish --ignore-scripts --tag latest
+    - run: npm publish --ignore-scripts --tag next
 
