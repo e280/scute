@@ -2,7 +2,7 @@
 <div align="center"><img alt="" width="256" src="https://i.imgur.com/Gm7Bj6q.png"/></div>
 
 # 🐢 scute
-> *cute lil buildy bundly buddy*
+> *buildy bundly buddy for making websites.*
 
 ```sh
 npm install --save-dev @e280/scute
@@ -14,7 +14,7 @@ npm install --save-dev @e280/scute
 - 🪶 [**#blog,**](#blog) exe, markdown posts.
 - 🐢 [**#scute,**](#scute) static site generator cli.
 
-scute snuggles into a cozy workflow with these tools:
+also use these tools for a cozy workflow:
 - 🐙 [**@e280/octo,**](https://github.com/e280/octo) terminal multiplexer.
 - 💅 [**@e280/hottie,**](https://github.com/e280/hottie) hot-reloading http server.
 
@@ -131,7 +131,7 @@ scute snuggles into a cozy workflow with these tools:
 
 every template gets an orb.
 
-for the following examples, let's assume we're working on our snippet in `s/snippets/header.ts`.
+for the following examples, let's assume we're working on our snippet in `src/snippets/header.ts`.
 
 ### 🔮 orb utilities.
 - **`orb.include(snippet)`** is for nesting a template into this one.
@@ -152,7 +152,7 @@ for the following examples, let's assume we're working on our snippet in `s/snip
 ### 🔮 orb has three `Path` instances.
 - **orb.root,** path to your out directory, eg `dist/`.
 - **orb.module,** path to your current template module, eg `dist/snippets/header.js`.
-- **orb.output,** path to the destination file, eg `dist/index.html.js`.
+- **orb.output,** path to the destination file, eg `dist/index.html`.
 
 ### 🔮 a `Path` represents a cwd-relative filesystem path.
 - **`orb.root("style.css")`,** make a new path pointing at `dist/style.css`.
@@ -161,21 +161,21 @@ for the following examples, let's assume we're working on our snippet in `s/snip
 
 ### 🔮 `Path` is a little composable path helper.
 - **`new Path("dist/snippets/")`,** make a new path relative to cwd.
+    - `dist/snippets/`
 - **`path("../main.css")`,** relative navigation, creates a new Path instance.
-- **`path.url(anotherPath)`,** relative url from this path to another.
+    - `dist/main.css`
+- **`path.url(new Path("dist/images/banner.png"))`,** relative url from this path to another.
+    - `../images/banner.png`
 - 🧭 **paths care about trailing slashes.**
-    - ✅ `path("images/")("banner.png")` -> `dist/images/banner.png`
-    - ❌ `path("images")("banner.png")` -> `dist/banner.png`
+    - ❌ `path("../images")("banner.png")` -> `dist/banner.png`
+    - ✅ `path("../images/")("banner.png")` -> `dist/images/banner.png`
 
 ### 🔮 with paths, we can point at any place, from anywhere.
-- **`orb.output.url(orb.root("images/banner.png"))`**
-    - `orb.root` makes a Path that points at the banner image, from the perspective of root (`dist/`).
-        - the Path's path is `dist/images/banner.png`.
-    - `orb.output.url` makes a relative url pointing at that image, from the perspective of the output file (`dist/snippets/header.js`).
-        - the returned url is `../images/banner.png`
-- **notice that orb.url is a shortcut for this form:**
-    - `orb.output.url(orb.module("style.css"))`
-    - this is the common case, where you want to specify an output-relative url by providing a module-relative location.
+- **`orb.output.url(orb.module("style.css"))`**
+    - `orb.root` makes a Path that points at the css, from the perspective of the module (`dist/snippets/header.js`).
+    - `orb.output.url` makes a relative url to that image, from the perspective of the output file (`dist/index.html`).
+    - the returned url is `snippets/style.css`
+    - notice that this form of `orb.output` and `orb.module` is the default for the `orb.url` shorthand -- it's the common case, that you want to make output-relative urls by providing module-relative paths.
 
 ### 🔮 we export file functions that support Path.
 - **`read(path)`,** read a utf8 text file.
@@ -292,7 +292,7 @@ export default exe(import.meta.url, async orb => {
 })
 ```
 
-🚨 raw html is allowed in the markdown posts, so only load and render posts.
+🚨 raw html is allowed in the markdown posts — you'd better trust the author!
 
 
 
