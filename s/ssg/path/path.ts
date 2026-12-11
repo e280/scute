@@ -1,6 +1,6 @@
 
 import {isString} from "@e280/stz"
-import {dirname, join, normalize, relative, sep} from "node:path"
+import {dirname, isAbsolute, join, normalize, relative, sep} from "node:path"
 import {urlify} from "../tools/urlify.js"
 import {hashVersion} from "../tools/hash.js"
 
@@ -43,6 +43,10 @@ export class Path {
 	to(p: Path) {
 		const target = p.toString()
 		const path = relative(this.dir, target)
+
+		if (isAbsolute(path))
+			throw new Error("cannot produce relative path")
+
 		return target.endsWith(sep)
 			? (path || ".") + sep
 			: path
