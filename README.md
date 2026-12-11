@@ -9,12 +9,14 @@ npm install --save-dev @e280/scute
 ```
 
 **scute** is the cute way to make websites in typescript. just look at that little turtle. *awww.*
-
 - 🪄 [**#html,**](#html) templating.
 - 🔮 [**#orb,**](#orb) paths, urls.
 - 🪶 [**#blog,**](#blog) exe, markdown posts.
 - 🐢 [**#scute,**](#scute) static site generator cli.
+
+scute snuggles into a cozy workflow with these tools:
 - 🐙 [**@e280/octo,**](https://github.com/e280/octo) terminal multiplexer.
+- 💅 [**@e280/hottie,**](https://github.com/e280/hottie) hot-reloading http server.
 
 
 
@@ -23,9 +25,9 @@ npm install --save-dev @e280/scute
 
 ## 🪄 html, templating.
 
-### 🪄 example homepage.
+### 🪄 make your homepage.
 - **`src/index.html.ts`**  
-    scute cli will auto-build modules with a `.html.js` extension, expecting a `template` default export.
+    scute cli auto-builds modules with a `.html.js` extension, expecting a `template` default export.
     ```ts
     import {template, html, dataSvgEmoji, websiteCard, packageVersion} from "@e280/scute"
 
@@ -129,7 +131,7 @@ npm install --save-dev @e280/scute
 
 every template gets an orb.
 
-for the following examples, let's assume we're working on our snippet in `s/snippets/header.ts`
+for the following examples, let's assume we're working on our snippet in `s/snippets/header.ts`.
 
 ### 🔮 orb utilities.
 - **`orb.include(snippet)`** is for nesting a template into this one.
@@ -190,8 +192,8 @@ for the following examples, let's assume we're working on our snippet in `s/snip
 
 ## 🪶 blog, exe, markdown posts.
 
-### 🪶 `exe` executable scripts
-- **your `.exe.js` modules will be automatically executed.**  
+### 🪶 `exe` executable scripts.
+- **scute cli auto-executes any `.exe.js` modules it finds.**  
     the default export must be an `exe` like this:
     ```ts
     import {exe, write} from "@e280/scute"
@@ -200,21 +202,21 @@ for the following examples, let's assume we're working on our snippet in `s/snip
       await write(orb.root("hello.txt"), "hello world")
     })
     ```
-    - exe scripts get their own `orb`!
-    - this is for like, doing custom logic like in a `blog.exe.ts` to read markdown files and emit pages for each post, etc.
+    - exe scripts get an `orb`.
+    - exe scripts are for running custom logic, like say, a `blog.exe.ts` which reads markdown files and emits pages.
     - exe scripts run after bundling and copying, but before page templates are rendered.
 
-### 🪶 organizing your posts
+### 🪶 organizing your posts.
 
 give every post its own directory, containing a `post.md` and any associated assets:
 
 ```text
 posts/
-  hello-world/
-    post.md
-    banner.webp
-    social.png
-  another-post/
+  1/
+    post.md <-- post contents and toml metadata
+    banner.webp <-- big wide banner image
+    social.png <-- square image for social media cards
+  2/
     post.md
 ```
 
@@ -240,7 +242,7 @@ this is **markdown**, and scute will turn it into html.
 - if no `banner` or `social` is specified, scute looks for images named `banner` or `social` with an avif, webp, png, jpg, jpeg, svg, or gif extension in the post directory.
 - set `draft = true` to hide a work-in-progress post from the default loader.
 
-### 🪶 loading posts
+### 🪶 loading posts.
 
 ```ts
 import {loadPosts} from "@e280/scute"
@@ -249,7 +251,7 @@ const posts = await loadPosts("posts/")
 const allPosts = await loadPosts("posts/", {drafts: true})
 ```
 
-`loadPosts` accepts a string or Way, reads `post.md` from each immediate subdirectory, and returns an array of `Post` objects, newest first. duplicate slugs throw an error. each post contains the frontmatter, its directory (`dir`), and rendered html (`content`).
+`loadPosts` accepts a string or Path, reads `post.md` from each immediate subdirectory, and returns an array of `Post` objects, newest first. duplicate slugs throw an error. each post contains the frontmatter, its directory (`dir`), and rendered html (`content`).
 
 you can use the posts however you like, eg a listing in an exe script:
 
@@ -262,7 +264,19 @@ export default exe(import.meta.url, async orb => {
   await write(orb.root("blog/index.html"), html`
     <!doctype html>
     <html>
-      <head><title>my blog</title></head>
+      <head>
+        <title>my blog</title>
+        ${articleCard({
+          section: "blog",
+          publishedTime: post.time,
+          tags: post.tags,
+          title: post.title,
+          description: post.summary,
+          siteName: "my blog",
+          url: "https://example.com/blog/hello-world/",
+          image: "https://example.com/blog/hello-world/social.png",
+        })}
+      </head>
       <body>
         <h1>my blog</h1>
         ${posts.map(post => html`
@@ -278,32 +292,7 @@ export default exe(import.meta.url, async orb => {
 })
 ```
 
-🚨 markdown is rendered with raw html enabled. only load trusted posts, and use `html.raw(post.content)` when you deliberately want to insert the rendered markup.
-
-these utilities don't impose a blog layout or automatically publish posts or copy their assets for you. that's up to your templates and scripts.
-
-### 🪶 social cards
-
-`websiteCard` and `articleCard` generate open graph metadata for link previews.
-
-```ts
-import {html, articleCard} from "@e280/scute"
-
-html`<head>
-  ${articleCard({
-    title: post.title,
-    description: post.summary,
-    siteName: "my blog",
-    url: "https://example.com/blog/hello-world/",
-    image: "https://example.com/blog/hello-world/social.png",
-    section: "blog",
-    publishedTime: post.time,
-    tags: post.tags,
-  })}
-</head>`
-```
-
-`websiteCard` sets `og:type` to `website`; `articleCard` sets it to `article` and supports article sections, publication timestamps (milliseconds), and tags. use full public urls for the canonical page and preview image when supplying them.
+🚨 raw html is allowed in the markdown posts, so only load and render posts.
 
 
 
@@ -311,76 +300,77 @@ html`<head>
 <a id="scute"></a>
 
 ## 🐢 scute cli
-> *zero-config build tool and static site generator*
+> *zero-config build tool and static site generator.*
 
-- `scute` builds your project.
-- `scute -v` for verbose mode so you can see what's up.
-- `scute -vw` for watch mode (does an initial build, then rebuilds on changes).
-- `scute --help` for all the options.
+- `scute` build your project.
+- `scute -v` for verbose mode.
+- `scute -vw` run watch mode.
+- `scute --help` to see all options.
 
-### 🐢 how it builds
+```
+🐢 scute {params}
+  readme https://github.com/e280/scute
+  zero-config static site generator
+  - bundles .bundle.js files with esbuild
+  - copies files like .css and .json
+  - builds .html.js template files
+  - executes .exe.js scripts
 
-scute looks in the input directories and/or output directory, depending on the step, and does the following in order:
+  --watch, -w, flag boolean
+    watch mode
 
+  --in, optional string-list
+    dirs to read from. (comma separated, defaults to "src")
+
+  --out, optional string
+    output dir. (defaults to "dist")
+
+  --bundle, default boolean yes
+    bundle files with extension ".bundle.js".
+
+  --copy, default string-list **/*.{css,woff2,json,txt,xml,csv,wasm,webmanifest,png,svg,webp,avif,jpg,jpeg,ico,webm,ogg,mp4,m4a}
+    files to copy verbatim from in to out dirs. semicolon separated globs.
+
+  --html, default boolean yes
+    build template modules with extension ".html.js".
+
+  --exe, default boolean yes
+    execute script modules with extension ".exe.js".
+
+  --splitting, default boolean yes
+    split bundle dynamic imports into chunks. (esbuild option)
+
+  --sourcemap, default boolean yes
+    emit bundle source map. (esbuild option)
+
+  --minify, default boolean yes
+    minify bundles. (esbuild option)
+
+  --debounce, default number 100
+    milliseconds to wait before watch routine build.
+
+  --exclude, optional string-list
+    files to ignore. semicolon separated globs.
+
+  --verbose, -v, flag boolean
+    log info about what's happening.
+
+  --also-watch, default string-list node_modules
+    add more directories to the watch routine. comma separated.
+
+  --e280, -e, flag boolean
+    assume e280 defaults. --in=s --out=x
+```
+
+### 🐢 how it do.
+
+scute looks through all directories (--in and --out), and:
 1. bundles `*.bundle.js` modules into `*.bundled.js` with esbuild.
-2. copies matching assets (css, images, json, etc) from input to output.
+2. copies matching assets (css, images, json, etc) from --in to --out.
 3. executes `*.exe.js` scripts.
 4. renders `*.html.js` templates into `*.html` pages.
 
-`console.log` and errors from your templates and exe scripts are forwarded to your terminal.
-
-scute doesn't compile typescript for you. if you write typescript, compile it into javascript first. we like to compile from `src/` into `dist/`, then let scute do its thing.
-
-### 🐢 input and output directories
-
-by default, scute uses `src/` and `dist/`. you can customize these directories:
-
-```sh
-scute --in="src,assets" --out="public"
-```
-
-if you're a fellow e280 weirdo who likes `s/` and `x/`, just add `-e`:
-
-```sh
-scute -evw
-```
-
-`-e` is shorthand for `--e280`, which changes the defaults to `s/` and `x/`. explicit `--in` and `--out` options still win.
-
-### 🐢 options
-
-| option | default | what it does |
-| --- | --- | --- |
-| `--watch`, `-w` | off | watch mode |
-| `--in` | `src` | input directories, comma separated |
-| `--out` | `dist` | output directory |
-| `--bundle` | `yes` | bundle `.bundle.js` modules |
-| `--copy` | see below | files to copy, semicolon separated globs |
-| `--html` | `yes` | build `.html.js` templates |
-| `--exe` | `yes` | execute `.exe.js` scripts |
-| `--splitting` | `yes` | split bundle dynamic imports into chunks |
-| `--sourcemap` | `yes` | emit bundle source maps |
-| `--minify` | `yes` | minify bundles |
-| `--debounce` | `100` | watch debounce in milliseconds |
-| `--exclude` | none (extra) | files to ignore, semicolon separated globs |
-| `--verbose`, `-v` | off | log info about what's happening |
-| `--also-watch` | `node_modules` | additional directories to watch, comma separated |
-| `--e280`, `-e` | off | assume `s/` and `x/` defaults |
-
-by default, `--copy` matches:
-
-```text
-**/*.{css,woff2,json,txt,xml,csv,wasm,webmanifest,png,svg,webp,avif,jpg,jpeg,ico,webm,ogg,mp4,m4a}
-```
-
-for example, disable minification or customize copied files:
-
-```sh
-scute --minify=no
-scute --copy="**/*.css;**/*.json;**/*.avif"
-```
-
-bundle output names are always `.bundled.js`, regardless of whether minification is enabled.
+scute doesn't compile typescript for you. if you write typescript, compile it into javascript first, then let scute do its thing.
 
 
 
