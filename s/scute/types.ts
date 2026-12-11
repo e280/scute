@@ -23,3 +23,10 @@ export type Step = (params: Params) => Promise<void>
 
 export const step = (fn: Step) => fn
 
+export type FilePath = {
+	relative: string
+	directory: string
+	absolute: string
+	partial: string
+}
+

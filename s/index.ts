@@ -2,7 +2,6 @@
 export * from "./ssg/blog/load-posts.js"
 export * from "./ssg/blog/types.js"
 
-export * from "./ssg/tools/resolver.js"
 export * from "./ssg/tools/untab.js"
 
 export * from "./ssg/way/io.js"

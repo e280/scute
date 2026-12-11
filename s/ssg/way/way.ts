@@ -10,8 +10,8 @@ export interface Way {
 export class Way {
 	readonly path: string
 
-	constructor(...parts: string[]) {
-		this.path = join(...parts)
+	constructor(p: string | Way) {
+		this.path = p.toString()
 
 		const way: Way = Object.setPrototypeOf(
 			(...parts: string[]) => way.at(...parts),
@@ -32,7 +32,7 @@ export class Way {
 	}
 
 	at(...parts: string[]) {
-		return new Way(this.dir, ...parts)
+		return new Way(join(this.dir, ...parts))
 	}
 
 	to(p: Way) {

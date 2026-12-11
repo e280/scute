@@ -11,7 +11,7 @@ export async function makeBlog(o: {
 		makeIndexPage: (posts: Post[]) => TemplateFn
 	}) {
 
-	const posts = await loadPosts(o.orb.path(o.root))
+	// const posts = await loadPosts(o.orb.path(o.root))
 
 	// TODO: todo
 }

@@ -1,7 +1,7 @@
 
 import {globby} from "globby"
-import {sep, join, resolve} from "path"
-import {FilePath} from "../../ssg/types.js"
+import {sep, join, resolve} from "node:path/posix"
+import {FilePath} from "../types.js"
 
 export async function findPaths(
 		directories: string[],

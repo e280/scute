@@ -102,18 +102,11 @@ await Science.run({
 		}),
 	},
 
-	"versioning": {
-		"adds file hash to url": test(async() => {
-			const orb = new Orb("x", "x/test.js", "x/test.js")
-			const url = await orb.hashurl("index.js")
-			expect(/^(\S+)\?v=\S{8,64}$/.test(url)).ok()
-		}),
-		"adds file hash to url that already has a querystring": test(async() => {
-			const orb = new Orb("x", "x/test.js", "x/test.js")
-			const url = await orb.hashurl("index.js?lol=rofl")
-			expect(/^(\S+)\?lol=rofl&v=\S{8,64}$/.test(url)).ok()
-		}),
-	},
+	"orb.hashUrl": test(async() => {
+		const orb = new Orb("x", "x/test.js", "x/test.js")
+		const url = await orb.hashUrl("index.js")
+		expect(/^(\S+)\?v=\S{8,64}$/.test(url)).ok()
+	}),
 
 	"untab": {
 		"handles string without any tabbing": test(async() => {

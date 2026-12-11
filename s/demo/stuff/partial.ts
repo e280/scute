@@ -4,9 +4,9 @@ import {template} from "../../ssg/template.js"
 
 export const partial = template(import.meta.url, async orb => html`
 	<p>root <code>${orb.root}</code></p>
-	<p>dest <code>${orb.dest}</code></p>
-	<p>mod <code>${orb.mod}</code></p>
-	<p>../main.css hashurl <code>${orb.hashurl("../main.css")}</code></p>
-	<p>../main.css path <code>${orb.path("../main.css")}</code></p>
+	<p>module <code>${orb.module}</code></p>
+	<p>output <code>${orb.output}</code></p>
+	<p>../main.css output <code>${orb.output("../main.css")}</code></p>
+	<p>../main.css hashUrl <code>${orb.hashUrl("../main.css")}</code></p>
 `)
 

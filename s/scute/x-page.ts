@@ -18,7 +18,7 @@ if (!pageSetup)
 
 const template = await pageSetup({
 	root,
-	dest: outpath,
+	output: outpath,
 })
 const result = await template.render()
 const final = untab(result).trim() + "\n"

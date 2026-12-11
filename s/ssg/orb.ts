@@ -1,43 +1,31 @@
 
-import {createHash} from "node:crypto"
+import {normalize} from "path/posix"
+import {Way} from "./way/way.js"
+import {inject} from "./way/io.js"
+import {TemplateFn} from "./types.js"
 
-import {Io} from "./io.js"
-import {html} from "./html-fn.js"
-import {Resolver} from "./tools/resolver.js"
-import {parseUrl} from "./tools/parse-url.js"
+export class Orb {
+	readonly root
+	readonly module
+	readonly output
 
-export class Orb extends Resolver {
-
-	/** utils for reading/writing text files */
-	io = new Io(this)
-
-	/**
-	 * attach a hash version url query param
-	 *  - looks like "?v=d34da7f7b122"
-	 *  - it actually hashes the content of the real file
-	 */
-	hashurl = async(pathy: string, rooted = false) => {
-		const url = this.url(pathy, rooted)
-		const text = await this.io.read(pathy)
-		const hash = createHash("sha256")
-			.update(text)
-			.digest("hex")
-		const parsed = parseUrl(url)
-		const params = new URLSearchParams(parsed.search)
-		params.set("v", hash.slice(0, 12))
-		return parsed.path + "?" + params.toString() + parsed.hash
+	constructor(
+			root: string | Way,
+			module: string | Way,
+			output: string | Way,
+		) {
+		this.root = new Way(root)
+		this.module = new Way(module)
+		this.output = new Way(output)
 	}
 
-	/** read the text from location and inject it inline directly */
-	inject = async(pathy: string) => {
-		const text = await this.io.read(pathy)
-		return html.raw(text)
-	}
+	url = (p: string) => this.output.url(p)
+	hashUrl = async(p: string) => this.output.hashUrl(p)
 
-	/** yoink the "version" string from your package.json */
-	packageVersion = async(pathy = "$/package.json") => {
-		const packageJson = await this.io.readJson(pathy)
-		return packageJson.version as string
-	}
+	rootUrl = (p: string) => normalize("/" + this.root.url(this.output(p)))
+	rootHashUrl = async(p: string) => normalize("/" + await this.root.hashUrl(this.output(p)))
+
+	place = async(template: TemplateFn) => template(this)
+	inject = inject
 }
 

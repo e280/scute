@@ -2,30 +2,10 @@
 import {Orb} from "./orb.js"
 import {Html} from "./html.js"
 import {Way} from "./way/way.js"
-import {normalize} from "node:path/posix"
-
-export class Context {
-	constructor(
-		readonly root: Way,
-		readonly module: Way,
-		readonly output: Way,
-	) {}
-
-	rootUrl = (p: string | Way) => normalize("/" + this.root.url(p))
-	rootHashUrl = async(p: string | Way) => normalize("/" + await this.root.hashUrl(p))
-	place = async(template: TemplateFn) => template(this)
-}
-
-export type FilePath = {
-	relative: string
-	directory: string
-	absolute: string
-	partial: string
-}
 
 export type Pathing = {
-	root: string
-	dest: string
+	root: string | Way
+	output: string | Way
 }
 
 /** open graph protocol social card, see https://ogp.me/ */
@@ -79,5 +59,5 @@ export type RenderFn = (orb: Orb) => Promise<Html>
 export type TemplateFn = (pathing: Pathing) => Promise<Html>
 
 export type ExeFn = (orb: Orb) => Promise<void>
-export type ExeDefaultFn = (pathing: Pathing) => Promise<void>
+export type ExeReadyFn = (pathing: Pathing) => Promise<void>
 
