@@ -367,7 +367,9 @@ scute doesn't compile typescript for you. if you write typescript, compile it in
 
 
 
-<br/><br/>
+<br/>
 
-*~ by https://e280.org/ ~*
+---
+
+&nbsp; &nbsp; ~ *by https://e280.org/* ~
 
