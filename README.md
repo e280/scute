@@ -240,15 +240,14 @@ for the following examples, let's assume we're working on our snippet in `src/sn
         <!doctype html>
         <html>
           <head>
-            <title>my blog</title>
+            <title>blog</title>
           </head>
           <body>
-            <h1>my blog</h1>
+            <h1>blog</h1>
             ${posts.map(post => html`
               <article>
                 <h2>${post.title}</h2>
                 <p>${post.summary}</p>
-                ${html.raw(post.content)}
               </article>
             `)}
           </body>
@@ -262,7 +261,7 @@ for the following examples, let's assume we're working on our snippet in `src/sn
           <!doctype html>
           <html>
             <head>
-              <title>my blog</title>
+              <title>blog - ${post.title}</title>
               ${articleCard({
                 title: post.title,
                 description: post.summary,
@@ -272,8 +271,8 @@ for the following examples, let's assume we're working on our snippet in `src/sn
             </head>
             <body>
               <article>
-                <h2>${post.title}</h2>
-                <p>${post.summary}</p>
+                <h1>${post.title}</h1>
+                <h2>${post.summary}</h2>
                 ${html.raw(post.content)}
               </article>
             </body>
