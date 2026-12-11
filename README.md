@@ -8,7 +8,7 @@
 npm install --save-dev @e280/scute
 ```
 
-**scute*** is the cute way to make websites in typescript. just look at that little turtle, *awww.*
+**scute** is the cute way to make websites in typescript. just look at that little turtle. *awww.*
 
 - 🪄 [**#html,**](#html) templating.
 - 🔮 [**#orb,**](#orb) paths, urls.
