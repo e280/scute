@@ -1,22 +1,22 @@
 
-import {fileURLToPath} from "node:url"
 import {relative} from "node:path"
+import {fileURLToPath} from "node:url"
 
 import {Orb} from "./orb.js"
-import {ExeDefaultFn, ExeFn, RenderFn, TemplateFn} from "./types.js"
+import {ExeReadyFn, ExeFn, RenderFn, TemplateFn} from "./types.js"
 
 export function template(importMetaUrl: string, fn: RenderFn): TemplateFn {
-	return ({root, dest}) => {
-		const mod = relative(process.cwd(), fileURLToPath(importMetaUrl))
-		const orb = new Orb(root, mod, dest)
+	return ({root, output}) => {
+		const module = relative(process.cwd(), fileURLToPath(importMetaUrl))
+		const orb = new Orb(root, module, output)
 		return fn(orb)
 	}
 }
 
-export function exe(importMetaUrl: string, fn: ExeFn): ExeDefaultFn {
-	return ({root, dest}) => {
-		const mod = relative(process.cwd(), fileURLToPath(importMetaUrl))
-		const orb = new Orb(root, mod, dest)
+export function exe(importMetaUrl: string, fn: ExeFn): ExeReadyFn {
+	return ({root, output}) => {
+		const module = relative(process.cwd(), fileURLToPath(importMetaUrl))
+		const orb = new Orb(root, module, output)
 		return fn(orb)
 	}
 }

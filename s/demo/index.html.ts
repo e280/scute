@@ -2,62 +2,48 @@
 import {html} from "../ssg/html-fn.js"
 import {partial} from "./stuff/partial.js"
 import {template} from "../ssg/template.js"
+import {packageVersion} from "../ssg/path/io.js"
 
 export default template(import.meta.url, async orb => html`
 	<html>
 		<head>
-			<script type=module src="${orb.hashurl("main.bundle.min.js")}"></script>
-			<link rel=stylesheet href="${orb.hashurl("main.css")}"/>
+			<script type=module src="${orb.module.hashUrl("main.bundled.js")}"></script>
+			<link rel=stylesheet href="${orb.module.hashUrl("main.css")}"/>
 		</head>
 		<body>
-			<h1>scute demo v${orb.packageVersion()}</h1>
+			<h1>scute demo v${packageVersion()}</h1>
 
 			<h2>path tests</h2>
 			<div>
 				<p>
-					<strong>path /index.js</strong>
-					<code>${orb.path("/index.js")}</code>
+					<strong>module main.bundle.js</strong>
+					<code>${orb.module("main.bundle.js")}</code>
 				</p>
 
 				<p>
-					<strong>url /index.js</strong>
-					<code>${orb.url("/index.js")}</code>
+					<strong>module.hashUrl main.bundle.js</strong>
+					<code>${orb.module.hashUrl("main.bundle.js")}</code>
 				</p>
 
 				<p>
-					<strong>hashurl /index.js</strong>
-					<code>${orb.hashurl("/index.js")}</code>
+					<strong>rooted url main.bundle.js</strong>
+					<code>${orb.url("main.bundle.js", {rooted: true})}</code>
 				</p>
 
 				<p>
-					<strong>url unrooted @/../scute/types.js</strong>
-					<code>${orb.url("@/scute/types.js")}</code>
-				</p>
-
-				<p>
-					<strong>url rooted @/../scute/types.js</strong>
-					<code>${orb.url("@/scute/types.js", true)}</code>
-				</p>
-
-				<p>
-					<strong>../scute/types.js</strong>
-					<code>${orb.path("../scute/types.js")}</code>
-				</p>
-
-				<p>
-					<strong>$/x/scute/types.js</strong>
-					<code>${orb.path("$/x/scute/types.js")}</code>
+					<strong>module stuff/partial.js</strong>
+					<code>${orb.module("stuff/partial.js")}</code>
 				</p>
 			</div>
 
 			<h2>partial test</h2>
 			<div class=partial>
-				${orb.place(partial)}
+				${orb.include(partial)}
 			</div>
 
-			<h2>orb.inject test</h2>
+			<h2>inject test</h2>
 			<code>
-				${orb.inject("main.css")}
+				${orb.raw("main.css")}
 			</code>
 		</body>
 	</html>

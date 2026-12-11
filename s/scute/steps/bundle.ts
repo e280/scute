@@ -14,7 +14,7 @@ export const bundleStep = step(async params => {
 
 	const entryPoints = paths.map(p => ({
 		in: p.relative,
-		out: p.partial.replace(/\.bundle\.js$/, ".bundle.min"),
+		out: p.partial.replace(/\.bundle\.js$/, ".bundled"),
 	}))
 
 	if (entryPoints.length === 0)

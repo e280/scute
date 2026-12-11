@@ -6,7 +6,13 @@ import {Orb} from "./ssg/orb.js"
 import {Html} from "./ssg/html.js"
 import {html} from "./ssg/html-fn.js"
 
+import path from "./ssg/path/test.js"
+import orb from "./ssg/orb.test.js"
+
 await Science.run({
+	path,
+	orb,
+
 	"ergonomics": {
 		"null and undefined injections do nothing": test(async() => {
 			const expectedResult = "hello world"
@@ -98,18 +104,11 @@ await Science.run({
 		}),
 	},
 
-	"versioning": {
-		"adds file hash to url": test(async() => {
-			const orb = new Orb("x", "x/test.js", "x/test.js")
-			const url = await orb.hashurl("index.js")
-			expect(/^(\S+)\?v=\S{8,64}$/.test(url)).ok()
-		}),
-		"adds file hash to url that already has a querystring": test(async() => {
-			const orb = new Orb("x", "x/test.js", "x/test.js")
-			const url = await orb.hashurl("index.js?lol=rofl")
-			expect(/^(\S+)\?lol=rofl&v=\S{8,64}$/.test(url)).ok()
-		}),
-	},
+	"orb.module.hashUrl": test(async() => {
+		const orb = new Orb("x/", "x/test.js", "x/test.js")
+		const url = await orb.module.hashUrl("index.js")
+		expect(/^(\S+)\?v=\S{8,64}$/.test(url)).ok()
+	}),
 
 	"untab": {
 		"handles string without any tabbing": test(async() => {

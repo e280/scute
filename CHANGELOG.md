@@ -8,7 +8,54 @@
 
 <br/><br/>
 
+## v0.6
+
+### v0.6.0
+- 🟥 completely rework orb and pathing.
+  - introduce the new callable `Path` class for composable filesystem navigation and relative urls.
+  - replace `orb.root`, `orb.mod`, and `orb.dest` strings with `orb.root`, `orb.module`, and `orb.output` Path instances.
+  - eliminate the magic path prefixes (`/`, `$/`, `@/`) and `orb.path`.
+  - `orb.url` and `orb.hashUrl` accept a module-relative string or a Path instance.
+  - replace the positional `rooted` boolean with a `{rooted: true}` option.
+  - rename `orb.hashurl` to `orb.hashUrl`.
+  - rename `orb.place` to `orb.include`.
+  - rename `orb.inject` to `orb.raw`.
+  - urls are now percent-encoded, and trailing `index.html` is omitted.
+  - query params and fragments should now be appended to the resulting url, rather than included in the input path.
+  - remove the `Resolver` class.
+- 🟥 replace `orb.io` and the `Io` class with standalone file functions.
+  - `read`, `write`, `readJson`, `writeJson`, `list`, and `packageVersion`.
+  - these accept filesystem path strings or Path instances.
+  - `write` now supports async Html rendering and binary data.
+  - use native node directory creation instead of shelling out to `mkdir`.
+- 🟥 change default cli directories from `s/` and `x/` to `src/` and `dist/`.
+  - add `--e280` (`-e`) to restore our beloved e280 defaults.
+- 🟥 rename bundle outputs from `.bundle.min.js` to `.bundled.js`.
+- 🟥 rename `Pathing.dest` to `Pathing.output`, and `ExeDefaultFn` to `ExeReadyFn`.
+- 🟥 remove the `FilePath` type from public exports.
+- 🍏 introduce blog utilities.
+  - `loadPosts` loads markdown posts with toml frontmatter.
+  - supports drafts, tags, automatic banner and social image discovery, and duplicate slug detection.
+  - posts are returned newest first, with rendered html content.
+- 🍏 add `websiteCard` and `articleCard` helpers for open graph metadata, including article publication times, sections, and tags.
+- 🍏 hash urls now hash actual file bytes, supporting binary assets correctly.
+- 🍏 watch mode now performs an initial build.
+- 🍏 improve watcher error reporting.
+- 🍏 forward stdout and stderr from templates and exe scripts to the terminal.
+- 🍏 automatically create parent directories when emitting html pages.
+- 🍏 improve cross-platform filesystem path handling.
+- 🍏 add Path and Orb test suites.
+- 🍏 overhaul readme.
+- 🍏 update deps.
+
+
+
+<br/><br/>
+
 ## v0.5
+
+### v0.5.8
+- 🍏 update deps.
 
 ### v0.5.7
 - 🔶 rework esbuild bundling.

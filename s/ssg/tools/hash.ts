@@ -1,7 +1,7 @@
 
 import {hex, txt} from "@e280/stz"
-import {webcrypto} from "node:crypto"
 import {readFile} from "node:fs/promises"
+import {createHash, webcrypto} from "node:crypto"
 
 export async function hash(data: string | Uint8Array) {
 	const d = typeof data === "string"
@@ -24,5 +24,13 @@ export async function detectChange(filepath: string, newPayload: string | Uint8A
 		hashFile(filepath),
 	])
 	return (newHash !== oldHash)
+}
+
+export async function hashVersion(path: string) {
+	const bytes = await readFile(path)
+	return createHash("sha256")
+		.update(bytes)
+		.digest("hex")
+		.slice(0, 12)
 }
 
