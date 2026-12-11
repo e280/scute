@@ -95,7 +95,7 @@ plus, these tools make your workflow comfy:
   ```
 
 ### 🪄 organize snippets across modules.
-- **`snippets/header.ts`**  
+- **`src/snippets/header.ts`**  
     note how the `orb.url` is relative to *this* module.
     ```ts
     import {template, html} from "@e280/scute"
@@ -107,7 +107,7 @@ plus, these tools make your workflow comfy:
       </header>
     `)
     ```
-- **`index.html.ts`**  
+- **`src/index.html.ts`**  
     note that `orb.include` keeps the snippet's relative pathing happy.
     ```ts
     import {template, html} from "@e280/scute"
