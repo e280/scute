@@ -1,11 +1,8 @@
 
 import {isString} from "@e280/stz"
-import {dirname, join, relative} from "node:path"
+import {dirname, join, normalize, relative, sep} from "node:path"
 import {urlify} from "../tools/urlify.js"
-import {posixly} from "../tools/posixly.js"
 import {hashVersion} from "../tools/hash.js"
-
-const sep = "/"
 
 export interface Path {
 	(...pathParts: string[]): Path
@@ -15,7 +12,7 @@ export class Path {
 	readonly value: string
 
 	constructor(p: string | Path) {
-		this.value = posixly(p.toString())
+		this.value = normalize(p.toString())
 
 		const way: Path = Object.setPrototypeOf(
 			(...parts: string[]) => way.at(...parts),
@@ -30,9 +27,12 @@ export class Path {
 	}
 
 	get dir() {
-		return this.value.endsWith(sep)
-			? this.value
-			: dirname(this.value) + sep
+		if (this.value.endsWith(sep))
+			return this.value
+		const dir = dirname(this.value)
+		return dir.endsWith(sep)
+			? dir
+			: dir + sep
 	}
 
 	at(...pathParts: string[]) {
