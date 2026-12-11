@@ -37,6 +37,7 @@ export function watch(o: {
 	})
 
 	const watcher = chokidar.watch(o.dirs, {ignoreInitial: true})
+		.on("ready", () => void fn())
 		.on("all", (_event, path: string) => {
 			if (isAllowed(path))
 				void fn()
