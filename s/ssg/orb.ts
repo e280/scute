@@ -25,12 +25,11 @@ export class Orb {
 		this.output = new Way(output)
 	}
 
-	/** shorthand for module.url (module is the most commonly-desired reference point for urls). */
-	url = (p: string | Way) => this.module.url(p)
+	/** make an output-relative url to a path that is module-relative. */
+	url = (p: string) => this.output.url(this.module(p))
 
-	/** shorthand for module.hashUrl (module is the most commonly-desired reference point for urls). */
-	hashUrl = async(p: string | Way) => this.module.hashUrl(p)
-
+	/** make an output-relative hashUrl to a path that is module-relative. */
+	hashUrl = async(p: string) => this.output.hashUrl(this.module(p))
 
 	/** prepare a url from the server root, including leading slash, eg "/images/banner.png". */
 	rootUrl = (way: Way) => normalize("/" + this.root.url(way))
