@@ -2,7 +2,7 @@
 import {html} from "../ssg/html-fn.js"
 import {partial} from "./stuff/partial.js"
 import {template} from "../ssg/template.js"
-import {inject, packageVersion} from "../ssg/way/io.js"
+import {packageVersion} from "../ssg/way/io.js"
 
 export default template(import.meta.url, async orb => html`
 	<html>
@@ -16,13 +16,18 @@ export default template(import.meta.url, async orb => html`
 			<h2>path tests</h2>
 			<div>
 				<p>
-					<strong>url index.js</strong>
-					<code>${orb.url("index.js")}</code>
+					<strong>url main.bundle.js</strong>
+					<code>${orb.url("main.bundle.js")}</code>
 				</p>
 
 				<p>
-					<strong>hashUrl index.js</strong>
-					<code>${orb.hashUrl("index.js")}</code>
+					<strong>rootUrl main.bundle.js</strong>
+					<code>${orb.rootUrl("main.bundle.js")}</code>
+				</p>
+
+				<p>
+					<strong>hashUrl main.bundle.js</strong>
+					<code>${orb.hashUrl("main.bundle.js")}</code>
 				</p>
 
 				<p>
@@ -38,7 +43,7 @@ export default template(import.meta.url, async orb => html`
 
 			<h2>inject test</h2>
 			<code>
-				${inject("main.css")}
+				${orb.inject("main.css")}
 			</code>
 		</body>
 	</html>

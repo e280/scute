@@ -3,6 +3,7 @@
 import {resolve} from "node:path/posix"
 import {pathToFileURL} from "node:url"
 import {ExeReadyFn} from "../ssg/types.js"
+import {ensureTrailingSlash} from "./utils/ensure-trailing-slash.js"
 
 const [_a, _b, root, inpath] = process.argv
 
@@ -13,7 +14,7 @@ if (!exe)
 	throw new Error(`exe default export is missing "${inpath}"`)
 
 await exe({
-	root,
+	root: ensureTrailingSlash(root),
 	output: inpath,
 })
 

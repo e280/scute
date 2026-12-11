@@ -25,7 +25,7 @@ export class Orb {
 	rootUrl = (p: string) => normalize("/" + this.root.url(this.output(p)))
 	rootHashUrl = async(p: string) => normalize("/" + await this.root.hashUrl(this.output(p)))
 
+	inject = async(p: string) => inject(this.output(p))
 	place = async(template: TemplateFn) => template(this)
-	inject = inject
 }
 
