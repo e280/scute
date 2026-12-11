@@ -10,7 +10,7 @@ export * from "./ssg/way/way.js"
 export * from "./ssg/html-fn.js"
 export * from "./ssg/html.js"
 export * from "./ssg/orb.js"
-export * from "./ssg/snippets.js"
 export * from "./ssg/template.js"
 export * from "./ssg/types.js"
+export * from "./ssg/widgets.js"
 
