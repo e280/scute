@@ -2,16 +2,16 @@
 import {dirname} from "node:path/posix"
 import {isObject, isString} from "@e280/stz"
 import {mkdir, readFile, writeFile, readdir} from "node:fs/promises"
-import {Way} from "./way.js"
+import {Path} from "./path.js"
 import {Html} from "../html.js"
 import {isHtml} from "../tools/is-html.js"
 import {detectChange} from "../tools/hash.js"
 
-export async function read(path: string | Way) {
+export async function read(path: string | Path) {
 	return readFile(path.toString(), "utf-8")
 }
 
-export async function write(path: string | Way, data: string | Html | Uint8Array) {
+export async function write(path: string | Path, data: string | Html | Uint8Array) {
 	path = path.toString()
 	await mkdir(dirname(path), {recursive: true})
 
@@ -27,15 +27,15 @@ export async function write(path: string | Way, data: string | Html | Uint8Array
 	return false
 }
 
-export async function readJson(path: string | Way) {
+export async function readJson(path: string | Path) {
 	return JSON.parse(await read(path))
 }
 
-export async function writeJson(path: string | Way, json: any) {
+export async function writeJson(path: string | Path, json: any) {
 	await write(path, JSON.stringify(json))
 }
 
-export async function list(path: string | Way) {
+export async function list(path: string | Path) {
 	path = path.toString()
 	const files: string[] = []
 	const dirs: string[] = []
@@ -50,7 +50,7 @@ export async function list(path: string | Way) {
 	return {files, dirs}
 }
 
-export async function packageVersion(path: string | Way = "package.json") {
+export async function packageVersion(path: string | Path = "package.json") {
 	const pkg = await readJson(path)
 	if (isObject(pkg) && isString(pkg.version))
 		return pkg.version as string

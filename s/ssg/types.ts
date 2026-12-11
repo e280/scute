@@ -1,11 +1,11 @@
 
 import {Orb} from "./orb.js"
 import {Html} from "./html.js"
-import {Way} from "./way/way.js"
+import {Path} from "./path/path.js"
 
 export type Pathing = {
-	root: string | Way
-	output: string | Way
+	root: string | Path
+	output: string | Path
 }
 
 /** open graph protocol social card, see https://ogp.me/ */

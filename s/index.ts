@@ -4,8 +4,8 @@ export * from "./ssg/blog/types.js"
 
 export * from "./ssg/tools/untab.js"
 
-export * from "./ssg/way/io.js"
-export * from "./ssg/way/way.js"
+export * from "./ssg/path/io.js"
+export * from "./ssg/path/path.js"
 
 export * from "./ssg/html-fn.js"
 export * from "./ssg/html.js"

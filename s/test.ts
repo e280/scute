@@ -6,7 +6,7 @@ import {Orb} from "./ssg/orb.js"
 import {Html} from "./ssg/html.js"
 import {html} from "./ssg/html-fn.js"
 
-import way from "./ssg/way/test.js"
+import way from "./ssg/path/test.js"
 
 await Science.run({
 	way,

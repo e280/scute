@@ -3,17 +3,17 @@ import {isString} from "@e280/stz"
 import {dirname, join, relative, sep} from "node:path/posix"
 import {hashVersion, urlify} from "../tools/urlify.js"
 
-export interface Way {
-	(...pathParts: string[]): Way
+export interface Path {
+	(...pathParts: string[]): Path
 }
 
-export class Way {
-	readonly path: string
+export class Path {
+	readonly value: string
 
-	constructor(p: string | Way) {
-		this.path = p.toString()
+	constructor(p: string | Path) {
+		this.value = p.toString()
 
-		const way: Way = Object.setPrototypeOf(
+		const way: Path = Object.setPrototypeOf(
 			(...parts: string[]) => way.at(...parts),
 			new.target.prototype,
 		)
@@ -22,21 +22,21 @@ export class Way {
 	}
 
 	toString() {
-		return this.path
+		return this.value
 	}
 
 	get dir() {
-		return this.path.endsWith(sep)
-			? this.path
-			: dirname(this.path) + sep
+		return this.value.endsWith(sep)
+			? this.value
+			: dirname(this.value) + sep
 	}
 
 	at(...pathParts: string[]) {
-		return new Way(join(this.dir, ...pathParts))
+		return new Path(join(this.dir, ...pathParts))
 	}
 
 	/** get relative path string from this way to another. */
-	to(p: Way) {
+	to(p: Path) {
 		const target = p.toString()
 		const path = relative(this.dir, target)
 		return target.endsWith(sep)
@@ -45,20 +45,20 @@ export class Way {
 	}
 
 	/** get relative path string to this way from another. */
-	from(p: Way) {
-		return new Way(p.toString()).to(this)
+	from(p: Path) {
+		return new Path(p.toString()).to(this)
 	}
 
 	/** produce a url from this way to another. */
-	url(p: string | Way) {
+	url(p: string | Path) {
 		const target = isString(p) ? this.at(p) : p
 		return urlify(this.to(target))
 	}
 
 	/** produce a hashUrl from this way to another. */
-	async hashUrl(p: string | Way) {
+	async hashUrl(p: string | Path) {
 		const target = isString(p) ? this.at(p) : p
-		return `${this.url(target)}?v=${await hashVersion(target.path)}`
+		return `${this.url(target)}?v=${await hashVersion(target.value)}`
 	}
 }
 

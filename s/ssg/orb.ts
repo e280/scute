@@ -1,11 +1,10 @@
 
-import {normalize} from "node:path/posix"
-import {Way} from "./way/way.js"
-import {read} from "./way/io.js"
+import {isString} from "@e280/stz"
+import {Path} from "./path/path.js"
+import {read} from "./path/io.js"
 import {html} from "./html-fn.js"
 import {TemplateFn} from "./types.js"
-import { isString } from "@e280/stz"
-import { hashVersion, rootify } from "./tools/urlify.js"
+import {hashVersion, rootify} from "./tools/urlify.js"
 
 export class Orb {
 
@@ -19,19 +18,19 @@ export class Orb {
 	readonly output
 
 	constructor(
-			root: string | Way,
-			module: string | Way,
-			output: string | Way,
+			root: string | Path,
+			module: string | Path,
+			output: string | Path,
 		) {
-		this.root = new Way(root)
-		this.module = new Way(module)
-		this.output = new Way(output)
+		this.root = new Path(root)
+		this.module = new Path(module)
+		this.output = new Path(output)
 	}
 
-	#resolve = (p: string | Way) => isString(p) ? this.module(p) : p
+	#resolve = (p: string | Path) => isString(p) ? this.module(p) : p
 
 	/** generate a browser url. */
-	url = (p: string | Way, {rooted = false} = {}) => {
+	url = (p: string | Path, {rooted = false} = {}) => {
 		const way = this.#resolve(p)
 		return rooted
 			? rootify(this.root.url(way))
@@ -39,10 +38,10 @@ export class Orb {
 	}
 
 	/** generate a browser url with a content hash query param. */
-	hashUrl = async(p: string | Way, {rooted = false} = {}) => {
+	hashUrl = async(p: string | Path, {rooted = false} = {}) => {
 		const way = this.#resolve(p)
 		const url = this.url(way, {rooted})
-		return `${url}?v=${await hashVersion(way.path)}`
+		return `${url}?v=${await hashVersion(way.value)}`
 	}
 
 	/** insert a template, passing the relevant pathing information. */

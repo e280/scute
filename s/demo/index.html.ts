@@ -2,7 +2,7 @@
 import {html} from "../ssg/html-fn.js"
 import {partial} from "./stuff/partial.js"
 import {template} from "../ssg/template.js"
-import {packageVersion} from "../ssg/way/io.js"
+import {packageVersion} from "../ssg/path/io.js"
 
 export default template(import.meta.url, async orb => html`
 	<html>
