@@ -8,13 +8,13 @@
 npm install --save-dev @e280/scute
 ```
 
-**scute** is the cute way to make websites in typescript. just look at that little turtle. *awww.*
+**scute** is the cutest way to make websites in typescript. just look at that little turtle. *awww.*
 - 🪄 [**#html,**](#html) templating.
 - 🔮 [**#orb,**](#orb) paths, urls.
 - 🪶 [**#blog,**](#blog) exe, markdown posts.
 - 🐢 [**#scute,**](#scute) static site generator cli.
 
-also use these tools for a cozy workflow:
+plus, these tools make your workflow comfy:
 - 🐙 [**@e280/octo,**](https://github.com/e280/octo) terminal multiplexer.
 - 💅 [**@e280/hottie,**](https://github.com/e280/hottie) hot-reloading http server.
 
@@ -60,6 +60,8 @@ also use these tools for a cozy workflow:
       </html>
     `)
     ```
+    - then run `tsc` to build the typescript.
+    - then run `scute -v` to render your `index.html`.
 
 ### 🪄 html tagged template literals.
 - **say hello.**
