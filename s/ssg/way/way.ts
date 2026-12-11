@@ -1,7 +1,7 @@
 
-import {createHash} from "node:crypto"
-import {readFile} from "node:fs/promises"
+import {isString} from "@e280/stz"
 import {dirname, join, relative, sep} from "node:path/posix"
+import {hashVersion, urlify} from "../tools/urlify.js"
 
 export interface Way {
 	(...pathParts: string[]): Way
@@ -35,6 +35,7 @@ export class Way {
 		return new Way(join(this.dir, ...pathParts))
 	}
 
+	/** get relative path string from this way to another. */
 	to(p: Way) {
 		const target = p.toString()
 		const path = relative(this.dir, target)
@@ -43,26 +44,21 @@ export class Way {
 			: path
 	}
 
+	/** get relative path string to this way from another. */
 	from(p: Way) {
 		return new Way(p.toString()).to(this)
 	}
 
+	/** produce a url from this way to another. */
 	url(p: string | Way) {
-		const target = typeof p === "string" ? this.at(p) : p
-		let path = this.to(target)
-		path = path.replace(/(^|\/)index\.html$/, "$1")
-		path = path.split("/").map(encodeURIComponent).join("/")
-		return path || "./"
+		const target = isString(p) ? this.at(p) : p
+		return urlify(this.to(target))
 	}
 
+	/** produce a hashUrl from this way to another. */
 	async hashUrl(p: string | Way) {
-		const target = typeof p === "string" ? this.at(p) : p
-		const bytes = await readFile(target.path)
-		const hash = createHash("sha256")
-			.update(bytes)
-			.digest("hex")
-			.slice(0, 12)
-		return `${this.url(target)}?v=${hash}`
+		const target = isString(p) ? this.at(p) : p
+		return `${this.url(target)}?v=${await hashVersion(target.path)}`
 	}
 }
 

@@ -4,7 +4,6 @@ import {isObject, isString} from "@e280/stz"
 import {mkdir, readFile, writeFile, readdir} from "node:fs/promises"
 import {Way} from "./way.js"
 import {Html} from "../html.js"
-import {html} from "../html-fn.js"
 import {isHtml} from "../tools/is-html.js"
 import {detectChange} from "../tools/hash.js"
 

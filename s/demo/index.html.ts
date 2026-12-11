@@ -26,8 +26,8 @@ export default template(import.meta.url, async orb => html`
 				</p>
 
 				<p>
-					<strong>rootUrl module main.bundle.js</strong>
-					<code>${orb.rootUrl(orb.module("main.bundle.js"))}</code>
+					<strong>rooted url main.bundle.js</strong>
+					<code>${orb.url("main.bundle.js", {rooted: true})}</code>
 				</p>
 
 				<p>

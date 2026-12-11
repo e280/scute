@@ -4,6 +4,8 @@ import {Way} from "./way/way.js"
 import {read} from "./way/io.js"
 import {html} from "./html-fn.js"
 import {TemplateFn} from "./types.js"
+import { isString } from "@e280/stz"
+import { hashVersion, rootify } from "./tools/urlify.js"
 
 export class Orb {
 
@@ -26,22 +28,27 @@ export class Orb {
 		this.output = new Way(output)
 	}
 
-	/** make an output-relative url to a path that is module-relative. */
-	url = (p: string) => this.output.url(this.module(p))
+	#resolve = (p: string | Way) => isString(p) ? this.module(p) : p
 
-	/** make an output-relative hashUrl to a path that is module-relative. */
-	hashUrl = async(p: string) => this.output.hashUrl(this.module(p))
+	/** generate a browser url. */
+	url = (p: string | Way, {rooted = false} = {}) => {
+		const way = this.#resolve(p)
+		return rooted
+			? rootify(this.root.url(way))
+			: this.output.url(way)
+	}
 
-	/** prepare a url from the server root, including leading slash, eg "/images/banner.png". */
-	rootUrl = (way: Way) => normalize("/" + this.root.url(way))
-
-	/** prepare a hashUrl from the server root, including leading slash, eg "/images/banner.png?v=f12f9da2a7e99". */
-	rootHashUrl = async(way: Way) => normalize("/" + await this.root.hashUrl(way))
-
-	/** raw injection of html content without sanitization. */
-	raw = async(p: string) => html.raw(await read(this.module(p)))
+	/** generate a browser url with a content hash query param. */
+	hashUrl = async(p: string | Way, {rooted = false} = {}) => {
+		const way = this.#resolve(p)
+		const url = this.url(way, {rooted})
+		return `${url}?v=${await hashVersion(way.path)}`
+	}
 
 	/** insert a template, passing the relevant pathing information. */
 	include = async(template: TemplateFn) => template(this)
+
+	/** raw injection of html content without sanitization. */
+	raw = async(p: string) => html.raw(await read(this.module(p)))
 }
 
