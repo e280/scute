@@ -1,6 +1,6 @@
 
 import {isString} from "@e280/stz"
-import {dirname, join, relative, sep} from "node:path/posix"
+import {dirname, join, relative, sep} from "node:path"
 import {hashVersion, urlify} from "../tools/urlify.js"
 
 export interface Path {

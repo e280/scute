@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import {resolve} from "node:path/posix"
+import {resolve} from "node:path"
 import {pathToFileURL} from "node:url"
 import {ExeReadyFn} from "../ssg/types.js"
 import {ensureTrailingSlash} from "./utils/ensure-trailing-slash.js"

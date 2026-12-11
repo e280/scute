@@ -2,6 +2,7 @@
 import {createHash} from "node:crypto"
 import {readFile} from "node:fs/promises"
 import {normalize} from "node:path/posix"
+import {posixly} from "./posixly.js"
 
 export function urlify(path: string) {
 	path = normalize(path)
@@ -11,7 +12,7 @@ export function urlify(path: string) {
 	if (!path || path === ".")
 		path = "./"
 
-	return path
+	return posixly(path)
 }
 
 export function rootify(path: string) {

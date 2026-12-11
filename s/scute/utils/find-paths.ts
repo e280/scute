@@ -1,7 +1,8 @@
 
 import {globby} from "globby"
-import {sep, join, resolve} from "node:path/posix"
+import {sep, join, resolve} from "node:path"
 import {FilePath} from "../types.js"
+import {posixly} from "../../ssg/tools/posixly.js"
 
 export async function findPaths(
 		directories: string[],
@@ -11,7 +12,7 @@ export async function findPaths(
 
 	return (await Promise.all(
 		directories.map(async directory => {
-			const fullpatterns = patterns.map(p => `${directory}/${p}`)
+			const fullpatterns = patterns.map(p => `${posixly(directory)}/${p}`)
 			const ignore = excludes.map(exclude => join(directory, exclude))
 			const fullPaths = await globby(fullpatterns, {ignore})
 			return fullPaths.map(relative => ({

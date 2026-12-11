@@ -1,5 +1,5 @@
 
-import {dirname} from "node:path/posix"
+import {dirname} from "node:path"
 import {isObject, isString} from "@e280/stz"
 import {mkdir, readFile, writeFile, readdir} from "node:fs/promises"
 import {Path} from "./path.js"
