@@ -1,6 +1,7 @@
 
 import {globby} from "globby"
-import {sep, join, resolve} from "node:path"
+import {resolve, relative} from "node:path"
+import {join as posixJoin} from "node:path/posix"
 import {FilePath} from "../types.js"
 import {posixly} from "../../ssg/tools/posixly.js"
 
@@ -13,22 +14,15 @@ export async function findPaths(
 	return (await Promise.all(
 		directories.map(async directory => {
 			const fullpatterns = patterns.map(p => `${posixly(directory)}/${p}`)
-			const ignore = excludes.map(exclude => join(directory, exclude))
+			const ignore = excludes.map(exclude => posixJoin(posixly(directory), exclude))
 			const fullPaths = await globby(fullpatterns, {ignore})
-			return fullPaths.map(relative => ({
-				relative,
+			return fullPaths.map(relpath => ({
+				relative: relpath,
 				directory,
-				absolute: resolve(relative),
-				partial: debasePath(directory, relative),
+				absolute: resolve(relpath),
+				partial: relative(directory, relpath),
 			}))
 		})
 	)).flat()
-}
-
-function debasePath(dir: string, path: string) {
-	const d = dir + sep
-	return path.startsWith(d)
-		? path.slice(d.length)
-		: path
 }
 
