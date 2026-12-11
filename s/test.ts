@@ -102,9 +102,9 @@ await Science.run({
 		}),
 	},
 
-	"orb.hashUrl": test(async() => {
+	"orb.module.hashUrl": test(async() => {
 		const orb = new Orb("x/", "x/test.js", "x/test.js")
-		const url = await orb.hashUrl("index.js")
+		const url = await orb.module.hashUrl("index.js")
 		expect(/^(\S+)\?v=\S{8,64}$/.test(url)).ok()
 	}),
 

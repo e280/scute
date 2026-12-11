@@ -7,8 +7,8 @@ import {packageVersion} from "../ssg/way/io.js"
 export default template(import.meta.url, async orb => html`
 	<html>
 		<head>
-			<script type=module src="${orb.hashUrl("main.bundle.min.js")}"></script>
-			<link rel=stylesheet href="${orb.hashUrl("main.css")}"/>
+			<script type=module src="${orb.module.hashUrl("main.bundle.min.js")}"></script>
+			<link rel=stylesheet href="${orb.module.hashUrl("main.css")}"/>
 		</head>
 		<body>
 			<h1>scute demo v${packageVersion()}</h1>
@@ -16,23 +16,23 @@ export default template(import.meta.url, async orb => html`
 			<h2>path tests</h2>
 			<div>
 				<p>
-					<strong>url main.bundle.js</strong>
-					<code>${orb.url("main.bundle.js")}</code>
+					<strong>module main.bundle.js</strong>
+					<code>${orb.module("main.bundle.js")}</code>
 				</p>
 
 				<p>
-					<strong>rootUrl main.bundle.js</strong>
-					<code>${orb.rootUrl("main.bundle.js")}</code>
+					<strong>module.hashUrl main.bundle.js</strong>
+					<code>${orb.module.hashUrl("main.bundle.js")}</code>
 				</p>
 
 				<p>
-					<strong>hashUrl main.bundle.js</strong>
-					<code>${orb.hashUrl("main.bundle.js")}</code>
+					<strong>rootUrl module main.bundle.js</strong>
+					<code>${orb.rootUrl(orb.module("main.bundle.js"))}</code>
 				</p>
 
 				<p>
-					<strong>url stuff/partial.js</strong>
-					<code>${orb.url("stuff/partial.js")}</code>
+					<strong>module stuff/partial.js</strong>
+					<code>${orb.module("stuff/partial.js")}</code>
 				</p>
 			</div>
 

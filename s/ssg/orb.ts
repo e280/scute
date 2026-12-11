@@ -19,11 +19,11 @@ export class Orb {
 		this.output = new Way(output)
 	}
 
-	url = (p: string) => this.output.url(p)
-	hashUrl = async(p: string) => this.output.hashUrl(p)
+	// url = (p: string) => this.module.url(p)
+	// hashUrl = async(p: string) => this.module.hashUrl(p)
 
-	rootUrl = (p: string) => normalize("/" + this.root.url(this.output(p)))
-	rootHashUrl = async(p: string) => normalize("/" + await this.root.hashUrl(this.output(p)))
+	rootUrl = (way: Way) => normalize("/" + this.root.url(way))
+	rootHashUrl = async(way: Way) => normalize("/" + await this.root.hashUrl(way))
 
 	inject = async(p: string) => inject(this.output(p))
 	place = async(template: TemplateFn) => template(this)
