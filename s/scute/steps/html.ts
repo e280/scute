@@ -1,10 +1,9 @@
 
-import {$} from "zx"
 import {fileURLToPath} from "node:url"
 import {basename, dirname, join, resolve} from "node:path"
 
 import {step} from "../types.js"
-import {zxErrors} from "../utils/zx-errors.js"
+import {zx} from "../utils/zx.js"
 import {findPaths} from "../utils/find-paths.js"
 
 export const htmlStep = step(async params => {
@@ -29,10 +28,8 @@ export const htmlStep = step(async params => {
 	const cliPath = resolve(dirname(ourPath), "../x-page.js")
 
 	await Promise.all(pages.map(async page => {
-		await zxErrors(async() => {
-			await $`node ${cliPath} ${params.out} ${page.in} ${page.out}`
-			await logger.log(`${colors.cyan(`html`)} ${page.out}`)
-		})
+		await zx`node ${cliPath} ${params.out} ${page.in} ${page.out}`
+		await logger.log(`${colors.cyan(`html`)} ${page.out}`)
 	}))
 })
 
