@@ -59,7 +59,3 @@ export async function packageVersion(path: string | Way = "package.json") {
 		throw new Error(`invalid package version from "${path.toString()}"`)
 }
 
-export async function inject(path: string | Way) {
-	return html.raw(await read(path))
-}
-

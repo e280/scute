@@ -38,12 +38,12 @@ export default template(import.meta.url, async orb => html`
 
 			<h2>partial test</h2>
 			<div class=partial>
-				${orb.place(partial)}
+				${orb.include(partial)}
 			</div>
 
 			<h2>inject test</h2>
 			<code>
-				${orb.inject("main.css")}
+				${orb.raw("main.css")}
 			</code>
 		</body>
 	</html>

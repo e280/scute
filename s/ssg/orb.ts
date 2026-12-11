@@ -1,7 +1,8 @@
 
-import {normalize} from "path/posix"
+import {normalize} from "node:path/posix"
 import {Way} from "./way/way.js"
-import {inject} from "./way/io.js"
+import {read} from "./way/io.js"
+import {html} from "./html-fn.js"
 import {TemplateFn} from "./types.js"
 
 export class Orb {
@@ -38,9 +39,9 @@ export class Orb {
 	rootHashUrl = async(way: Way) => normalize("/" + await this.root.hashUrl(way))
 
 	/** raw injection of html content without sanitization. */
-	inject = async(p: string) => inject(this.module(p))
+	raw = async(p: string) => html.raw(await read(this.module(p)))
 
 	/** insert a template, passing the relevant pathing information. */
-	place = async(template: TemplateFn) => template(this)
+	include = async(template: TemplateFn) => template(this)
 }
 
