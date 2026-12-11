@@ -3,6 +3,7 @@ import {normalize} from "node:path/posix"
 import {posixly} from "./posixly.js"
 
 export function urlify(path: string) {
+	path = posixly(path)
 	path = normalize(path)
 	path = path.replace(/(^|\/)index\.html$/, "$1")
 	path = path.split("/").map(encodeURIComponent).join("/")
@@ -10,7 +11,7 @@ export function urlify(path: string) {
 	if (!path || path === ".")
 		path = "./"
 
-	return posixly(path)
+	return path
 }
 
 export function rootify(path: string) {
