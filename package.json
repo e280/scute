@@ -9,13 +9,13 @@
 	"exports": {
 		".": "./x/index.js"
 	},
+	"bin": {
+		"scute": "x/scute/cli.js"
+	},
 	"files": [
 		"x",
 		"s"
 	],
-	"bin": {
-		"scute": "./x/scute/cli.js"
-	},
 	"scripts": {
 		"build": "rm -rf x && mkdir x && tsc && chmod +x x/scute/cli.js",
 		"scute": "node ./x/scute/cli.js -ve",
