@@ -29,8 +29,8 @@ await cli(process.argv, {
 		args: [],
 		params: {
 			watch: param.flag("w", {help: `watch mode`}),
-			in: param.default(list(string, ","), "s", {help: `dirs to read from. comma separated.`}),
-			out: param.default(string, "x", {help: `output dir`}),
+			in: param.optional(list(string, ","), {help: `dirs to read from, comma separated (defaults to "src").`}),
+			out: param.optional(string, {help: `output dir (defaults to "dist").`}),
 			bundle: param.default(boolean, "yes", {help: `should we bundle .bundle.js files?`}),
 			copy: param.default(list(string, ";"), `**/*.{${copyableExtensions.join(",")}}`, {help: `what files should we copy verbatim? semicolon separated globs.`}),
 			html: param.default(boolean, "yes", {help: `should we build .html.js templates?`}),
@@ -42,6 +42,7 @@ await cli(process.argv, {
 			exclude: param.optional(list(string, ";"), {help: `what files should we ignore? semicolon separated globs.`}),
 			verbose: param.flag("v", {help: `should we log a bunch of crap?`}),
 			"also-watch": param.default(list(string, ","), "node_modules", {help: `what other directories should we watch for changes within? comma separated.`}),
+			e280: param.flag("e", {help: `assume e280 defaults, --in=s --out=x`}),
 		},
 		async execute({params: p}) {
 			const logger = new Logger()
@@ -53,6 +54,8 @@ await cli(process.argv, {
 			const params: Params = {
 				...p,
 				logger,
+				in: p.in ?? [p.e280 ? "s" : "src"],
+				out: p.out ?? (p.e280 ? "x" : "dist"),
 				exclude: [...scuteConstants.globalExcludes, ...(p.exclude ?? [])],
 			}
 

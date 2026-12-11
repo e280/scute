@@ -17,6 +17,7 @@ export type Params = {
 	verbose: boolean
 	logger: Logger
 	"also-watch": string[]
+	e280: boolean
 }
 
 export type Step = (params: Params) => Promise<void>
