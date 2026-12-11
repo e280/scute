@@ -6,7 +6,6 @@ import {pathToFileURL} from "node:url"
 import {write} from "../ssg/path/io.js"
 import {TemplateFn} from "../ssg/types.js"
 import {untab} from "../ssg/tools/untab.js"
-import {detectChange} from "../ssg/tools/hash.js"
 import {ensureTrailingSlash} from "./utils/ensure-trailing-slash.js"
 
 const [_a, _b, root, inpath, outpath] = process.argv
@@ -24,6 +23,5 @@ const template = await pageSetup({
 const result = await template.render()
 const final = untab(result).trim() + "\n"
 
-if (await detectChange(outpath, final))
-	await write(outpath, final)
+await write(outpath, final)
 
