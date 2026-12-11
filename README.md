@@ -60,8 +60,8 @@ plus, these tools make your workflow comfy:
       </html>
     `)
     ```
-    - then run `tsc` to build the typescript.
-    - then run `scute -v` to render your `index.html`.
+    - if you're using typescript, run your `tsc` build.
+    - then run `scute -v` to build your `index.html`.
 
 ### 🪄 html tagged template literals.
 - **say hello.**
@@ -147,7 +147,7 @@ for the following examples, let's assume we're working on our snippet in `src/sn
     - the resulting url is from our output file's perspective.
     - eg, we get `snippets/style.css`.
     - add `{rooted: true}` to get the url from server root, eg `/snippets/style.css`.
-- **`orb.hashUrl("style.css")` make a url, with a content-version hash for cache-busting.**
+- **`orb.hashUrl("style.css")` makes url, with a content-version hash for cache-busting.**
     - eg, we get `snippets/style.css?v=f10b60cfec51`.
     - add `{rooted: true}` to get the url from server root, eg `/snippets/style.css?v=f10b60cfec51`.
 
@@ -162,7 +162,7 @@ for the following examples, let's assume we're working on our snippet in `src/sn
 - **`orb.output("style.css")`,** make a new path pointing at `dist/style.css`.
 
 ### 🔮 `Path` is a little composable path helper.
-- **`new Path("dist/snippets/")`,** make a new path relative to cwd.
+- **`const path = new Path("dist/snippets/")`,** make a new path relative to cwd.
     - `dist/snippets/`
 - **`path("../main.css")`,** relative navigation, creates a new Path instance.
     - `dist/main.css`
@@ -174,8 +174,8 @@ for the following examples, let's assume we're working on our snippet in `src/sn
 
 ### 🔮 with paths, we can point at any place, from anywhere.
 - **`orb.output.url(orb.module("style.css"))`**
-    - `orb.root` makes a Path that points at the css, from the perspective of the module (`dist/snippets/header.js`).
-    - `orb.output.url` makes a relative url to that image, from the perspective of the output file (`dist/index.html`).
+    - `orb.module` makes a Path that points at the css, from the perspective of the module (`dist/snippets/header.js`).
+    - `orb.output.url` makes a relative url to that css, from the perspective of the output file (`dist/index.html`).
     - the returned url is `snippets/style.css`
     - notice that this form of `orb.output` and `orb.module` is the default for the `orb.url` shorthand -- it's the common case, that you want to make output-relative urls by providing module-relative paths.
 
@@ -209,7 +209,7 @@ for the following examples, let's assume we're working on our snippet in `src/sn
             banner.webp <-- big wide banner image
             social.png <-- square image for social media cards
     ```
-    - post directory names don't matter and are not used. numbers, dates, whatever you wanna do.
+    - post directory names can be anything you want.
 - **each `post.md` starts with toml frontmatter.**
     ```markdown
     +++
@@ -246,7 +246,11 @@ for the following examples, let's assume we're working on our snippet in `src/sn
             <h1>blog</h1>
             ${posts.map(post => html`
               <article>
-                <h2>${post.title}</h2>
+                <h2>
+                  <a href="${orb.url(`${post.slug}/index.html`)}">
+                    ${post.title}
+                  </a>
+                </h2>
                 <p>${post.summary}</p>
               </article>
             `)}
