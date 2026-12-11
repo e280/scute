@@ -8,22 +8,24 @@
 npm install --save-dev @e280/scute
 ```
 
-- 🪄 [#html](#html) — html templating library
-- 🐢 [#scute](#scute) — eponymous zero-config build and static site generator cli
-- 🐙 [@e280/octo](https://github.com/e280/octo) — watch routine terminal multiplexer cli
+- 🪄 [**#html,**](#html) templating.
+- 🔮 [**#orb,**](#orb) paths, ways, urls.
+- 🪶 [**#blog,**](#blog) exe scripts and markdown posts.
+- 🐢 [**#scute,**](#scute) static site generator cli.
+- 🐙 [**@e280/octo,**](https://github.com/e280/octo) terminal multiplexer.
 
 
 
-<br/></br>
+<br/><br/>
 <a id="html"></a>
 
-## 🪄 html templating library
-> *library for static site generation*
+## 🪄 html, templating.
 
-### example homepage
-- let's make your `index.html.ts`
+### example homepage.
+- **`src/index.html.ts`**  
+    scute cli will auto-build modules with a `.html.js` extension, expecting a `template` default export.
     ```ts
-    import {template, html, dataSvgEmoji, socialCard} from "@e280/scute"
+    import {template, html, dataSvgEmoji, websiteCard, packageVersion} from "@e280/scute"
 
     export default template(import.meta.url, async orb => html`
       <!doctype html>
@@ -36,209 +38,346 @@ npm install --save-dev @e280/scute
 
           <title>scute</title>
           <link rel="icon" href="${dataSvgEmoji("🐢")}"/>
-          <link rel="stylesheet" href="${orb.hashurl("main.css")}"/>
-          <script type="module" src="${orb.hashurl("main.bundled.js")}"></script>
+          <style>${orb.inject("main.css")}</style>
+          <script type="module" src="${orb.hashUrl("main.bundled.js")}"></script>
 
-          ${socialCard({
+          ${websiteCard({
             themeColor: "#8FCC8F",
             title: "scute",
             description: "buildy bundly buddy",
-            siteName: "https://e280.org/",
-            image: `https://e280.org/assets/e.png`,
+            siteName: "e280",
+            image: "https://e280.org/assets/e.png",
           })}
         </head>
         <body>
           <h1>🐢 scute</h1>
-          <p>version ${orb.packageVersion()}</p>
+          <p>version ${packageVersion()}</p>
         </body>
       </html>
     `)
     ```
-- scute will auto-build modules with `.html.ts` or `.html.js` extension and a `template` default export
-- `html` fn is for writing html. you can seamlessly interlace it with async js
-- `orb` does path/url magic and hash-version cache-busting
 
-### html tagged template literals
-- basic usage
+### html tagged template literals.
+- **say hello.**
   ```ts
   html`<div>hello</div>`
   ```
-- it returns an `Html` instance
+- **`html` returns an `Html` instance.**
   ```ts
-  const h = html`<div>hello</div>`
-  h.toString() // "<div>hello</div>"
+  html`<div>hello</div>`.toString()
+    // "<div>hello</div>"
   ```
-- strings are safely sanitized
+- **strings are safely sanitized (html-escaped).**
   ```ts
   html`<div>${"<evil/>"}</div>`.toString()
     // "<div>&lt;evil/&gt;</div>"
   ```
-- `html.raw` to circumvent sanitization *(🚨 allowing injection attacks, lol)*
+- **nesting.**
+  ```ts
+  html`<header>${html`<div>hello</div>`}</header>`
+  ```
+- **`html.raw` circumvents escaping.**  
+  > 🚨 *this allows injection attacks, trusted content only!*
   ```ts
   html`<div>${html.raw("<evil/>")}</div>`.toString()
     // "<div><evil/></div>"
   ```
-- `html.render` produces a string. it's async and resolves injected promises
+- **`render` method is async and resolves promises!**
   ```ts
   await html`<div>${Promise.resolve("async magic")}</div>`.render()
     // "<div>async magic</div>"
   ```
-  the rendering is handled automatically by the scute cli
 
-### placing templates inside others
-- `partial.ts` — stay organized by separating out partial snippets into their own files
+### organize snippets across modules.
+- **`snippets/header.ts`**  
+    note how the `orb.url` is relative to *this* module.
     ```ts
-    export const partial = template(import.meta.url, async orb => html`
-      <div>
-        <img alt="" src="${orb.url("../images/turtle.avif")}"/>
-      </div>
+    import {template, html} from "@e280/scute"
+
+    export const header = template(import.meta.url, async orb => html`
+      <header>
+        <h1>scute is good</h1>
+        <img alt="" src="${orb.url("../images/turtle.webp")}"/>
+      </header>
     `)
     ```
-    - *orb.url is relative to our module, `partial.ts`*
-- `page.html.ts` — we use `orb.place(partial)` to insert one template into another
+- **`index.html.ts`**  
+    note that `orb.include` keeps the snippet's relative pathing happy.
     ```ts
-    import {partial} from "./partial.js"
+    import {template, html} from "@e280/scute"
+    import {header} from "./snippets/header.js"
 
     export default template(import.meta.url, async orb => html`
       <!doctype html>
       <html>
         <head><title>scute</title></head>
         <body>
-          <h1>scute is good</h1>
-
-          <!-- proper partial placement, maintains pathing -->
-          ${orb.place(partial)}
+          ${orb.include(header)}
         </body>
       </html>
     `)
     ```
 
-### 🔮 the almighty orb
-> *relative paths and urls*
 
-#### every template gets an orb
-- the orb's superpower is dealing with paths and urls
-- the orb allows you to reference files *relative to the current template module*,  
-  regardless of how you import html partials from all around your codebase.  
-  *this should impress you.*  
 
-#### orb pathing fns
-- **`orb.url("main.css")`** — 🧙‍♂️ ***important!*** *for clientside browser urls!*  
-  this *outputs* a browser url relative to the *page* (not partial).  
-  don't get confused here! the *input* is relative following the magic conventions. the *output* is page-relative.  
-  eg, you can use these urls as `<script>` `src` and such.  
-- **`orb.path("main.css")`** — 🧙‍♂️ ***important!*** *for serverside filesystem paths!*  
-  this *outputs* a filesystem path relative to the *current working directory.*  
-  eg, you can use these paths in node `readFile` calls and such.  
-- **`orb.hashurl("main.css")`** — 🧙‍♂️ ***important!*** *saves you from browser cache problems!*  
-  like `orb.url`, but it attaches a hash-version query param to the url.  
-  looks like `main.css?v=cdd9738a8eda`.  
-  this allows the browser to properly cache that exact version of the content.  
-  anything using `orb.hashurl` will not have stale caching problems in your deployments.  
-  yes, it's reading the target file on disk and producing a sha256 hash of it.  
+<br/><br/>
+<a id="orb"></a>
 
-#### orb's magic pathing conventions
-- 🧙‍♂️ ***important!*** all orb functions that expect path strings respect these conventions
-- `"main.css"` — relative to the *current template module*
-- `"./main.css"` — relative to the *current template module* (same as above)
-- `"/main.css"` — relative to the *server root* (aka, your scute --out dir, maybe `x/`)
-- `"@/main.css"` — relative to the output destination file (aka, the emitted .html file)
-- `"$/main.css"` — relative to the build process *current working directory*
+## 🔮 orb, paths, ways, urls.
 
-#### more orb fns
-- **`orb.place(partial)`**  
-  prepare a partial template for insertion into this template, preserving relative pathing magic.  
-- **`orb.inject("main.css")`**  
-  read the contents of that file, and inject it raw without sanitization.  
-  used to insert text directly, like <style>, <script>, json, stuff like that.  
-- **`orb.packageVersion()`**  
-  returns the `version` string found in your `package.json`.  
+every template gets an orb.
 
-#### orb.io file operations
-- **`orb.io.read("main.css")`** — read a text file
-- **`orb.io.write("main.css", "* {}")`** — write a text file
-- **`orb.io.readJson("$/package.json")`** — read and parse a json file
-- **`orb.io.writeJson("$/package.json", {})`** — write json to a file
+for the following examples, let's assume we're working on our snippet in `s/snippets/header.ts`
+
+### orb utilities.
+- **`orb.include(snippet)`** is for nesting a template into this one.
+    - it gives the snippet a new orb, which inherits some relative pathing info.
+- **`orb.raw("style.css")`** loads the file and wraps its content in `html.raw`.
+    > 🚨 *this allows injection attacks, trusted content only!*
+
+### orb url helpers.
+- **`orb.url("style.css")` makes a url string.**
+    - we're specifying `style.css` from our current module's perspective.
+    - the resulting url is from our output file's perspective.
+    - eg, we get `snippets/style.css`.
+    - add `{rooted: true}` to get the url from server root, eg `/snippets/style.css`.
+- **`orb.hashUrl("style.css")` make a url, with a content-version hash for cache-busting.**
+    - eg, we get `snippets/style.css?v=f10b60cfec51`.
+    - add `{rooted: true}` to get the url from server root, eg `/snippets/style.css?v=f10b60cfec51`.
+
+### orb has three `Way` instances.
+- **orb.root,** way to your out directory, eg `dist/`.
+- **orb.module,** way to your current template module, eg `dist/snippets/header.js`.
+- **orb.output,** way to the destination file, eg `dist/index.html.js`.
+
+### a `Way` represents a cwd-relative filesystem path.
+- **`orb.root("style.css")`,** make a new way pointing at `dist/style.css`.
+- **`orb.module("style.css")`,** make a new way pointing at `dist/snippets/style.css`.
+- **`orb.output("style.css")`,** make a new way pointing at `dist/style.css`.
+
+### `Way` is a little composable path helper.
+- **`way("../main.css")`,** relative navigation, creates a new way instance.
+- **`way.url(anotherWay)`,** relative url from this way to another.
+- 🧭 **ways care about trailing slashes.**
+    - ✅ `way("images/")("banner.png")` -> `dist/images/banner.png`
+    - ❌ `way("images")("banner.png")` -> `dist/banner.png`
+
+### by being clever with Ways, we can point at any place from anywhere.
+- **`orb.output.url(orb.root("images/banner.png"))`**
+    - `orb.root` makes a Way that points at the banner image, from the perspective of root (`dist/`).
+        - the Way's path is `dist/images/banner.png`.
+    - `orb.output.url` makes a relative url pointing at that image, from the perspective of the output file (`dist/snippets/header.js`).
+        - the returned url is `../images/banner.png`
+- **notice that orb.url is a shortcut for this form:**
+    - `orb.output.url(orb.module("style.css"))`
+    - this is the common case, where you want to specify an output-relative url by providing a module-relative location.
+
+### file operations that support ways.
+- **`read(way)`,** read a utf8 text file.
+- **`write(way, data)`,** write text, Html, or Uint8Array.
+- **`readJson(way)`,** read and parse json file.
+- **`writeJson(way, json)`,** write json file.
+- **`list(way)`,** list directory contents, get back `{files, dirs}`.
+- **`packageVersion()`,** read version string from your `package.json`.
+
+
+
+<br/><br/>
+<a id="blog"></a>
+
+## 🪶 blog, exe scripts and markdown posts.
 
 ### `exe` executable scripts
-- your `.exe.ts` modules will be automatically executed, and they must provide a default exported exe fn like this:
+- **your `.exe.js` modules will be automatically executed.**  
+    the default export must be an `exe` like this:
     ```ts
-    import {exe} from "@e280/scute"
+    import {exe, write} from "@e280/scute"
 
     export default exe(import.meta.url, async orb => {
-      await orb.io.write("blog.txt", "lol")
+      await write(orb.root("hello.txt"), "hello world")
     })
     ```
-- this gives you access to an orb, which is useful for resolving paths relative to this module.
-- eg, imagine a script like `blog.exe.ts` where you read hundreds of markdown files and emit a webpage for each, or something like that.
+    - exe scripts get their own `orb`!
+    - this is for like, doing custom logic like in a `blog.exe.ts` to read markdown files and emit pages for each post, etc.
+    - exe scripts run after bundling and copying, but before page templates are rendered.
+
+### organizing your posts
+
+give every post its own directory, containing a `post.md` and any associated assets:
+
+```text
+posts/
+  hello-world/
+    post.md
+    banner.webp
+    social.png
+  another-post/
+    post.md
+```
+
+`post.md` starts with toml frontmatter surrounded by `+++`, followed by markdown:
+
+```markdown
++++
+slug = "hello-world"
+time = 1796860800000
+author = "chase"
+title = "hello world"
+summary = "my very first blog post."
+tags = ["devlog", "web"]
++++
+
+hello, internet!
+
+this is **markdown**, and scute will turn it into html.
+```
+
+- `time` is a unix timestamp in milliseconds (eg, from `Date.now()`).
+- `banner`, `social`, and `draft` are optional frontmatter fields.
+- if no `banner` or `social` is specified, scute looks for images named `banner` or `social` with an avif, webp, png, jpg, jpeg, svg, or gif extension in the post directory.
+- set `draft = true` to hide a work-in-progress post from the default loader.
+
+### loading posts
+
+```ts
+import {loadPosts} from "@e280/scute"
+
+const posts = await loadPosts("posts/")
+const allPosts = await loadPosts("posts/", {drafts: true})
+```
+
+`loadPosts` accepts a string or Way, reads `post.md` from each immediate subdirectory, and returns an array of `Post` objects, newest first. duplicate slugs throw an error. each post contains the frontmatter, its directory (`dir`), and rendered html (`content`).
+
+you can use the posts however you like, eg a listing in an exe script:
+
+```ts
+import {exe, html, write, loadPosts} from "@e280/scute"
+
+export default exe(import.meta.url, async orb => {
+  const posts = await loadPosts("posts/")
+
+  await write(orb.root("blog/index.html"), html`
+    <!doctype html>
+    <html>
+      <head><title>my blog</title></head>
+      <body>
+        <h1>my blog</h1>
+        ${posts.map(post => html`
+          <article>
+            <h2>${post.title}</h2>
+            <p>${post.summary}</p>
+            ${html.raw(post.content)}
+          </article>
+        `)}
+      </body>
+    </html>
+  `)
+})
+```
+
+🚨 markdown is rendered with raw html enabled. only load trusted posts, and use `html.raw(post.content)` when you deliberately want to insert the rendered markup.
+
+these utilities don't impose a blog layout or automatically publish posts or copy their assets for you. that's up to your templates and scripts.
+
+### social cards
+
+`websiteCard` and `articleCard` generate open graph metadata for link previews.
+
+```ts
+import {html, articleCard} from "@e280/scute"
+
+html`<head>
+  ${articleCard({
+    title: post.title,
+    description: post.summary,
+    siteName: "my blog",
+    url: "https://example.com/blog/hello-world/",
+    image: "https://example.com/blog/hello-world/social.png",
+    section: "blog",
+    publishedTime: post.time,
+    tags: post.tags,
+  })}
+</head>`
+```
+
+`websiteCard` sets `og:type` to `website`; `articleCard` sets it to `article` and supports article sections, publication timestamps (milliseconds), and tags. use full public urls for the canonical page and preview image when supplying them.
 
 
 
-<br/></br>
+<br/><br/>
 <a id="scute"></a>
 
 ## 🐢 scute cli
 > *zero-config build tool and static site generator*
-- `scute` command builds your project
-- `scute -v` for verbose mode so you can see what's up
-- `scute -vw` for watch mode
-- `scute --help`
-    ```
-    🐢 scute {params}
-      readme https://github.com/e280/scute
-      zero-config static site generator
-      - bundles .bundle.js files with esbuild
-      - copies files like .css and .json
-      - builds .html.js template files
-      - executes .exe.js scripts
 
-      --watch, -w, flag boolean
-        watch mode
+- `scute` builds your project.
+- `scute -v` for verbose mode so you can see what's up.
+- `scute -vw` for watch mode (does an initial build, then rebuilds on changes).
+- `scute --help` for all the options.
 
-      --in, default string-list s
-        dirs to read from. comma separated.
+### how it builds
 
-      --out, default string x
-        output dir
+scute looks in the input directories and/or output directory, depending on the step, and does the following in order:
 
-      --bundle, default boolean yes
-        should we bundle .bundle.js files?
+1. bundles `*.bundle.js` modules into `*.bundled.js` with esbuild.
+2. copies matching assets (css, images, json, etc) from input to output.
+3. executes `*.exe.js` scripts.
+4. renders `*.html.js` templates into `*.html` pages.
 
-      --copy, default string-list **/*.{css,woff2,json,txt,xml,csv,wasm,webmanifest,png,svg,webp,avif,jpg,jpeg,ico,webm,ogg,mp4,m4a}
-        what files should we copy verbatim? semicolon separated globs.
+`console.log` and errors from your templates and exe scripts are forwarded to your terminal.
 
-      --html, default boolean yes
-        should we build .html.js templates?
+scute doesn't compile typescript for you. if you write typescript, compile it into javascript first. we like to compile from `src/` into `dist/`, then let scute do its thing.
 
-      --exe, default boolean yes
-        should we execute .exe.js scripts?
+### input and output directories
 
-      --splitting, default boolean yes
-        should bundles be split into chunks? (esbuild option)
+by default, scute uses `src/` and `dist/`. you can customize these directories:
 
-      --sourcemap, default boolean yes
-        should we make source maps? (esbuild option)
+```sh
+scute --in="src,assets" --out="public"
+```
 
-      --minify, default boolean yes
-        should we minify the code? (esbuild option)
+if you're a fellow e280 weirdo who likes `s/` and `x/`, just add `-e`:
 
-      --debounce, default number 100
-        milliseconds to wait before watch routine build
+```sh
+scute -evw
+```
 
-      --exclude, optional string-list
-        what files should we ignore? semicolon separated globs.
+`-e` is shorthand for `--e280`, which changes the defaults to `s/` and `x/`. explicit `--in` and `--out` options still win.
 
-      --verbose, -v, flag boolean
-        should we log a bunch of crap?
+### options
 
-      --also-watch, default string-list node_modules
-        what other directories should we watch for changes within? comma separated.
-    ```
-- by default we use `s/` and `x/`, instead of `src/` and `dist/`. it's our weird e280 tradition.
-    if you wanna be a normie, do this:
-    ```sh
-    scute --in="src" --out="dist"
-    ```
+| option | default | what it does |
+| --- | --- | --- |
+| `--watch`, `-w` | off | watch mode |
+| `--in` | `src` | input directories, comma separated |
+| `--out` | `dist` | output directory |
+| `--bundle` | `yes` | bundle `.bundle.js` modules |
+| `--copy` | see below | files to copy, semicolon separated globs |
+| `--html` | `yes` | build `.html.js` templates |
+| `--exe` | `yes` | execute `.exe.js` scripts |
+| `--splitting` | `yes` | split bundle dynamic imports into chunks |
+| `--sourcemap` | `yes` | emit bundle source maps |
+| `--minify` | `yes` | minify bundles |
+| `--debounce` | `100` | watch debounce in milliseconds |
+| `--exclude` | none (extra) | files to ignore, semicolon separated globs |
+| `--verbose`, `-v` | off | log info about what's happening |
+| `--also-watch` | `node_modules` | additional directories to watch, comma separated |
+| `--e280`, `-e` | off | assume `s/` and `x/` defaults |
+
+by default, `--copy` matches:
+
+```text
+**/*.{css,woff2,json,txt,xml,csv,wasm,webmanifest,png,svg,webp,avif,jpg,jpeg,ico,webm,ogg,mp4,m4a}
+```
+
+for example, disable minification or customize copied files:
+
+```sh
+scute --minify=no
+scute --copy="**/*.css;**/*.json;**/*.avif"
+```
+
+bundle output names are always `.bundled.js`, regardless of whether minification is enabled.
 
 
 
