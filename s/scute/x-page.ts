@@ -2,8 +2,8 @@
 
 import {resolve} from "node:path"
 import {pathToFileURL} from "node:url"
-import {writeFile} from "node:fs/promises"
 
+import {write} from "../ssg/path/io.js"
 import {TemplateFn} from "../ssg/types.js"
 import {untab} from "../ssg/tools/untab.js"
 import {detectChange} from "../ssg/tools/hash.js"
@@ -25,5 +25,5 @@ const result = await template.render()
 const final = untab(result).trim() + "\n"
 
 if (await detectChange(outpath, final))
-	await writeFile(outpath, final, "utf8")
+	await write(outpath, final)
 
