@@ -1,8 +1,8 @@
 
 import {isString} from "@e280/stz"
-import {Path} from "./path/path.js"
 import {read} from "./path/io.js"
 import {html} from "./html-fn.js"
+import {Path} from "./path/path.js"
 import {TemplateFn} from "./types.js"
 import {hashVersion, rootify} from "./tools/urlify.js"
 
@@ -48,6 +48,6 @@ export class Orb {
 	include = async(template: TemplateFn) => template(this)
 
 	/** raw injection of html content without sanitization. */
-	raw = async(p: string) => html.raw(await read(this.module(p)))
+	raw = async(p: string | Path) => html.raw(await read(this.#resolve(p)))
 }
 
