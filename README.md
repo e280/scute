@@ -23,7 +23,7 @@ plus, these tools make your workflow comfy:
 <br/><br/>
 <a id="html"></a>
 
-## 🪄 html, templating.
+## 🪄 html, making things.
 
 ### 🪄 make your homepage.
 - **`src/index.html.ts`**  
@@ -129,8 +129,8 @@ plus, these tools make your workflow comfy:
 <br/><br/>
 <a id="scute"></a>
 
-## 🐢 scute cli
-> *zero-config build tool and static site generator.*
+## 🐢 scute, building things.
+> *zero-config static site generator cli.*
 
 - `scute` build your project.
 - `scute -v` for verbose mode.
@@ -197,7 +197,7 @@ plus, these tools make your workflow comfy:
 <br/><br/>
 <a id="orb"></a>
 
-## 🔮 orb, paths, urls.
+## 🔮 orb, connecting things.
 
 every template gets an orb.
 
@@ -260,11 +260,12 @@ for the following examples, let's assume we're working on our snippet in `src/sn
 <br/><br/>
 <a id="blog"></a>
 
-## 🪶 blog, exe, markdown posts.
+## 🪶 blog, publishing things.
 
 ### 🪶 organizing your posts.
 
-- **your blog should have a directory structure like this.**
+- **your blog should have a directory structure like this.**  
+    post directory names can be anything you want.
     ```
     src/
       blog/
@@ -273,11 +274,10 @@ for the following examples, let's assume we're working on our snippet in `src/sn
           1/
             post.md
           2/
-            post.md <-- post contents and toml metadata
+            post.md <------ post contents and toml metadata
             banner.webp <-- big wide banner image
-            social.png <-- square image for social media cards
+            social.png <--- square image for social media cards
     ```
-    - post directory names can be anything you want.
 - **each `post.md` starts with toml frontmatter.**
     ```markdown
     +++
@@ -296,7 +296,8 @@ for the following examples, let's assume we're working on our snippet in `src/sn
 
 ### 🪶 `exe` executable script to write your blog files.
 - **`src/blog/index.exe.ts`**  
-    scute cli auto-executes any `.exe.js` modules it finds.
+    scute cli auto-executes any `.exe.js` modules it finds.  
+    🚨 *raw html is allowed in the markdown posts, so you'd better trust the author.*
     ```ts
     import {exe, html, loadPosts, write, articleCard} from "@e280/scute"
 
@@ -353,7 +354,6 @@ for the following examples, let's assume we're working on our snippet in `src/sn
       }
     })
     ```
-    - 🚨 raw html is allowed in the markdown posts, so you'd better trust the author.
 
 
 
