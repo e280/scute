@@ -9,10 +9,10 @@ npm install --save-dev @e280/scute@next
 ```
 
 **scute** is the cutest way to make websites with typescript. just look at that little turtle. *awww.*
-- 🪄 [**#html,**](#html) templating.
-- 🐢 [**#scute,**](#scute) static site generator cli.
-- 🔮 [**#orb,**](#orb) paths, urls.
-- 🪶 [**#blog,**](#blog) exe, markdown posts.
+- 🪄 [**#html,**](#html) making things.
+- 🐢 [**#scute,**](#scute) building things.
+- 🔮 [**#orb,**](#orb) connecting things.
+- 🪶 [**#blog,**](#blog) publishing things.
 
 plus, these tools make your workflow comfy:
 - 🐙 [**@e280/octo,**](https://github.com/e280/octo) terminal multiplexer.
@@ -73,7 +73,7 @@ plus, these tools make your workflow comfy:
   html`<div>hello</div>`.toString()
     // "<div>hello</div>"
   ```
-- **strings are safely sanitized (html-escaped).**
+- **strings are safely html-escaped.**
   ```ts
   html`<div>${"<evil/>"}</div>`.toString()
     // "<div>&lt;evil/&gt;</div>"
@@ -82,7 +82,7 @@ plus, these tools make your workflow comfy:
   ```ts
   html`<header>${html`<div>hello</div>`}</header>`
   ```
-- **`html.raw` circumvents sanitization (does not escape html).**  
+- **`html.raw` circumvents html-escaping.**  
   > 🚨 *this allows injection attacks, trusted content only!*
   ```ts
   html`<div>${html.raw("<evil/>")}</div>`.toString()
