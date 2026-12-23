@@ -1,8 +1,8 @@
 
 import {guarantee} from "@e280/stz"
-import {Catalog, Post} from "../types.js"
+import {BlogCatalog, Post} from "../types.js"
 
-export function makeCatalog(url: string, posts: Post[]): Catalog {
+export function makeBlogCatalog(url: string, posts: Post[]): BlogCatalog {
 	const tags = new Map<string, Set<number>>()
 
 	for (const [index, post] of posts.entries())

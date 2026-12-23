@@ -7,7 +7,8 @@
 	"type": "module",
 	"main": "./x/index.js",
 	"exports": {
-		".": "./x/index.js"
+		".": "./x/index.js",
+		"./browser": "./x/index.browser.js"
 	},
 	"bin": {
 		"scute": "x/scute/cli.js"

@@ -26,7 +26,7 @@ export type PostBrief = {
 	social?: string
 }
 
-export type Catalog = {
+export type BlogCatalog = {
 
 	/** url of blog root, eg "https://e280.org/b/" */
 	url: string

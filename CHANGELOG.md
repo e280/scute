@@ -33,7 +33,11 @@
 - 🟥 rename bundle outputs from `.bundle.min.js` to `.bundled.js`.
 - 🟥 rename `Pathing.dest` to `Pathing.output`, and `ExeDefaultFn` to `ExeReadyFn`.
 - 🟥 remove the `FilePath` type from public exports.
+- 🟥 remove `untab` tool in favor of `untab` from stz.
+- 🍏 introduce browser-specific entrypoint, `@e280/scute/browser`, with `BlogAnalysis` class.
 - 🍏 introduce blog utilities.
+  - `writeBlog` writes a whole dang blog.
+  - `BlogAnalysis` class accepts a catalog json object.
   - `loadPosts` loads markdown posts with toml frontmatter.
   - supports drafts, tags, automatic banner and social image discovery, and duplicate slug detection.
   - posts are returned newest first, with rendered html content.

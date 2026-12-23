@@ -1,12 +1,12 @@
 
 import {guarantee} from "@e280/stz"
-import {Catalog, PostBrief} from "../types.js"
+import {BlogCatalog, PostBrief} from "../types.js"
 
-export class CatalogAnalysis {
+export class BlogAnalysis {
 	#postsByTag = new Map<string, Set<PostBrief>>()
 	#tagsByPost = new Map<PostBrief, Set<string>>()
 
-	constructor(readonly catalog: Catalog) {
+	constructor(readonly catalog: BlogCatalog) {
 		for (const [tag, indices] of catalog.tags) {
 			const posts = guarantee(this.#postsByTag, tag, () => new Set())
 

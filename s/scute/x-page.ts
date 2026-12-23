@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 
+import {untab} from "@e280/stz"
 import {resolve} from "node:path"
 import {pathToFileURL} from "node:url"
 
 import {write} from "../ssg/path/io.js"
 import {TemplateFn} from "../ssg/types.js"
-import {untab} from "../ssg/tools/untab.js"
 import {ensureTrailingSlash} from "./utils/ensure-trailing-slash.js"
 
 const [_a, _b, root, inpath, outpath] = process.argv
