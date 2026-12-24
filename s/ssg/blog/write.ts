@@ -2,7 +2,6 @@
 import {join} from "node:path"
 import {cp} from "node:fs/promises"
 
-import {Orb} from "../orb.js"
 import {Post} from "./types.js"
 import {Path} from "../path/path.js"
 import {TemplateFn} from "../types.js"
@@ -11,23 +10,23 @@ import {makeBlogCatalog} from "./catalog/make.js"
 import {list, write, writeJson} from "../path/io.js"
 
 export async function writeBlog(o: {
-		orb: Orb
 		url: string
 		drafts?: boolean
-		sourceRoot: string | Path
+		root: Path
+		blogRoot: Path
 		renderPostPage: (post: Post) => TemplateFn
 		renderIndexPage: (posts: Post[]) => TemplateFn
 	}) {
 
-	const {orb, drafts = false} = o
-	const getPostOutput = (post: Post) => orb.module(post.slug, "index.html")
-	const postsDir = join(o.sourceRoot.toString(), orb.root.to(orb.module("posts")))
-	const indexPath = orb.module("index.html")
+	const {root, blogRoot} = o
+	const getPostOutput = (post: Post) => blogRoot(post.slug, "index.html")
+	const postsDir = blogRoot("posts/")
+	const indexPath = blogRoot("index.html")
 
 	// load posts.
-	const posts = await loadPosts(postsDir, {drafts})
+	const posts = await loadPosts(postsDir, {drafts: o.drafts})
 
-	// copy all files, except for post.md.
+	// copy post directory files, except for post.md.
 	for (const post of posts) {
 		const {files, dirs} = await list(post.dir)
 		const output = getPostOutput(post)
@@ -45,13 +44,13 @@ export async function writeBlog(o: {
 	// write each post html page.
 	for (const post of posts) {
 		const output = getPostOutput(post)
-		await write(output, await o.renderPostPage(post)({root: orb.root, output}))
+		await write(output, await o.renderPostPage(post)({root, output}))
 	}
 
 	// write the blog index page.
-	await write(indexPath, await o.renderIndexPage(posts)({root: orb.root, output: indexPath}))
+	await write(indexPath, await o.renderIndexPage(posts)({root, output: indexPath}))
 
 	// write the catalog.json.
-	await writeJson(orb.module("catalog.json"), makeBlogCatalog(o.url, posts))
+	await writeJson(blogRoot("catalog.json"), makeBlogCatalog(o.url, posts))
 }
 

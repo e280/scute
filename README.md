@@ -158,7 +158,7 @@ plus, these tools make your workflow comfy:
   --bundle, default boolean yes
     bundle files with extension ".bundle.js".
 
-  --copy, default string-list **/*.{css,woff2,json,txt,xml,csv,wasm,webmanifest,png,svg,webp,avif,jpg,jpeg,ico,webm,ogg,mp4,m4a}
+  --copy, default string-list **/*.{css,woff2,json,txt,md,xml,csv,wasm,webmanifest,png,svg,webp,avif,jpg,jpeg,ico,webm,ogg,mp4,m4a}
     files to copy verbatim from in to out dirs. semicolon separated globs.
 
   --html, default boolean yes

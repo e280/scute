@@ -3,16 +3,23 @@ import {isString} from "@e280/stz"
 import {dirname, isAbsolute, join, normalize, relative, sep} from "node:path"
 import {urlify} from "../tools/urlify.js"
 import {hashVersion} from "../tools/hash.js"
+import {preserveDirectory} from "../tools/preserve-directory.js"
 
 export interface Path {
 	(...pathParts: string[]): Path
 }
 
 export class Path {
+
+	/** make a path and add a trailing slash if necessary. */
+	static dir(p: string | Path) {
+		return new this(join(p.toString() || ".", sep))
+	}
+
 	readonly value: string
 
 	constructor(p: string | Path) {
-		this.value = normalize(p.toString())
+		this.value = normalize(preserveDirectory(p.toString()))
 
 		const way: Path = Object.setPrototypeOf(
 			(...parts: string[]) => way.at(...parts),
@@ -36,7 +43,7 @@ export class Path {
 	}
 
 	at(...pathParts: string[]) {
-		return new Path(join(this.dir, ...pathParts))
+		return new Path(join(this.dir, ...pathParts.map(preserveDirectory)))
 	}
 
 	/** get relative path string from this way to another. */
